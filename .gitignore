@@ -1,0 +1,24 @@
+# ENV + Editor
+.env
+.env.*
+!.env.example
+secrets.json
+appsettings.*.local.json
+
+.vscode/*
+
+# Backend
+[Bb]in/
+[Oo]bj/
+[Ll]ogs/
+*.user
+*.suo
+*.cache
+*.pdb
+*.dll
+*.exe
+*.nupkg
+
+# Frontend
+node_modules/
+.vite/

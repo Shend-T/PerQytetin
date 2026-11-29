@@ -1,0 +1,6 @@
+<Solution>
+  <Folder Name="/backend/">
+    <Project Path="backend/PerQytetin.Api/PerQytetin.Api.csproj" />
+    <Project Path="backend/PerQytetin.Tests/PerQytetin.Tests.csproj" />
+  </Folder>
+</Solution>
