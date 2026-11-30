@@ -1,119 +1,119 @@
 # PerQytetin
 
-**Njw Platformw Raportimi tw problemeve lidhur me Infrastrukturwn Urbane nw Kosovw**
+**Një Platformë Raportimi të problemeve lidhur me Infrastrukturën Urbane në Kosovë**
 
-PerQytetin wshtw njw aplikacion "full-stack", i projektuar pwr tw ndihmuar qytetarwt tw raportojnw problemet e infrastrukturws urbane dhe pwr t'i mundwsuar stafit tw ministrisw sw infrastrukturws qw t'i shqyrtojnw, ndjek dhe t'i zgjidh ato.
+PerQytetin është një aplikacion "full-stack", i projektuar për të ndihmuar qytetarët të raportojnë problemet e infrastrukturës urbane dhe për t'i mundësuar stafit të ministrisë së infrastrukturës që t'i shqyrtojnë, ndjek dhe t'i zgjidh ato.
 
-Platforma synon tw pwrmirwsojw komunikimin midis qytetarwve dhe ministrisw sw infrastrukturws duke ofruar njw sistem tw centralizuar pwr raportimin e problemeve tw infrastrukturws, monitorimin e progresit tw tyre dhe aksesin nw informacionin pwrkatws.
+Platforma synon të përmirësojë komunikimin midis qytetarëve dhe ministrisë së infrastrukturës duke ofruar një sistem të centralizuar për raportimin e problemeve të infrastrukturës, monitorimin e progresit të tyre dhe aksesin në informacionin përkatës.
 
-## Vwshtrimi i pwrgjithshwm i projektit
+## Vështrimi i përgjithshëm i projektit
 
-Qytetarwt mund tw raportojnw probleme tw tilla si ndricimi i dwmtuar i rrugwve, dwmtimi i rrugwve dhe probleme tw tjera tw infrastrukturws urbane. Stafi mund tw shqyrtojw raportet hyrwse, t'ua caktojw ato departamenteve pwrkatwse dhe tw menaxhojw zgjidhjen e tyre.
+Qytetarët mund të raportojnë probleme të tilla si ndricimi i dëmtuar i rrugëve, dëmtimi i rrugëve dhe probleme të tjera të infrastrukturës urbane. Stafi mund të shqyrtojë raportet hyrëse, t'ua caktojë ato departamenteve përkatëse dhe të menaxhojë zgjidhjen e tyre.
 
-Platforma gjithashtu ofron njoftime pwr qytetarwt e interesuar dhe njw panel kontrolli qw ofron njw pasqyrw tw pwrgjithshme tw problemeve tw raportuara dhe progresit tw zgjidhjes sw tyre.
+Platforma gjithashtu ofron njoftime për qytetarët e interesuar dhe një panel kontrolli që ofron një pasqyrë të përgjithshme të problemeve të raportuara dhe progresit të zgjidhjes së tyre.
 
-### Rrjedha e pwrgjithshme
+### Rrjedha e përgjithshme
 
-1. Njw qytetar poston njw problem me infrastrukturwn.
+1. Një qytetar poston një problem me infrastrukturën.
 2. Stafi shqyrton raportin e paraqitur.
-3. Raporti i caktohet departamentit dhe anwtarit pwrkatws.
-4. Stafi punon mbi cwshtjen e raportuar dhe pwrditwson statusin e saj.
-5. Qytetarwt marrin njoftime nw lidhje me ndryshimet e statusit.
-6. Menaxhmenti mund tw monitorojw raportet dhe statistikat e zgjidhjes pwrmes njw paneli kontrolli.
+3. Raporti i caktohet departamentit dhe anëtarit përkatës.
+4. Stafi punon mbi cështjen e raportuar dhe përditëson statusin e saj.
+5. Qytetarët marrin njoftime në lidhje me ndryshimet e statusit.
+6. Menaxhmenti mund të monitorojë raportet dhe statistikat e zgjidhjes përmes një paneli kontrolli.
 
-## Vecoritw (Features)
+## Vecoritë (Features)
 
-### Vecoritw e Qytetarit
+### Vecoritë e Qytetarit
 
 - Regjistrim dhe autentikim
-- Dorwzon raportet e infrastrukturws me pwrshkrime, kategori, vendndodhje dhe fotografi.
+- Dorëzon raportet e infrastrukturës me përshkrime, kategori, vendndodhje dhe fotografi.
 - Shfleton publikimet tjera.
-- Filtro publikime nw bazw tw kategorisw dhe statusit.
-- Abonim pwr raportet dhe merr njoftime brenda aplikacionit.
+- Filtro publikime në bazë të kategorisë dhe statusit.
+- Abonim për raportet dhe merr njoftime brenda aplikacionit.
 
-### Vecoritw e stafit tw ministrisw sw infrastruktures
+### Vecoritë e stafit të ministrisë së infrastruktures
 
-- Qasje nw njw list tw raporteve komunale.
+- Qasje në një list të raporteve komunale.
 - Rishikimi dhe refuzimi i raportet e paraqitura.
-- Cakton qwshtje nw departamentet adekuate
-- Pwrditwson statuset e raporteve pwrmes tranzicioneve tw kontrolluara.
-- Shiko historinw e problemeve.
-- Shton shwnime tw brendshme tw punws.
+- Cakton qështje në departamentet adekuate
+- Përditëson statuset e raporteve përmes tranzicioneve të kontrolluara.
+- Shiko historinë e problemeve.
+- Shton shënime të brendshme të punës.
 
 ### Paneli (Dashboard)
 
 - Shfaq raportet e grupuara sipas statusit.
-- Shfaq raportet e grupuara sipas kategorisw.
-- Monitoron kohwn mesatare tw zgjidhjes sw raporteve.
+- Shfaq raportet e grupuara sipas kategorisë.
+- Monitoron kohën mesatare të zgjidhjes së raporteve.
 
 ## Jeta e Publikimeve
 
-Raportet (Publikimet) ndjekin njw cikwl jetwsor tw kontrolluar:
+Raportet (Publikimet) ndjekin një cikël jetësor të kontrolluar:
 
-`Submitted → InReview → Assigned → InProgress → Resolved`
+`Submitted → InRevieë → Assigned → InProgress → Resolved`
 
-Publikimet mund tw refuzohen edhe gjatw fazave fillestare tw shqyrtimit.
+Publikimet mund të refuzohen edhe gjatë fazave fillestare të shqyrtimit.
 
-cdo tranzicion i suksesshwm i statusit regjistrohet nw historikun e publikimit. Pwrdoruesit e abonuar marrin njw njoftim brenda aplikacionit kur ndryshon statusi i njw publikimi.
+cdo tranzicion i suksesshëm i statusit regjistrohet në historikun e publikimit. Përdoruesit e abonuar marrin një njoftim brenda aplikacionit kur ndryshon statusi i një publikimi.
 
 ## Arkitektura
 
-PerQytetin ndjek njw arkitekturw **Layered Modular Monolith**.
+PerQytetin ndjek një arkitekturë **Layered Modular Monolith**.
 
-Aplikacioni wshtw i ndarw nw tre (3) module funksionale.
+Aplikacioni është i ndarë në tre (3) module funksionale.
 
-### Shtresat e Arkitekturws
+### Shtresat e Arkitekturës
 
 - **Presentation Layer:** React 'frontend' dhe ASP.NET Core API endpoints.
-- **Business Layer:** Application facades, domain services, business rules, and event handling (ide skam qysh me pwrshkru qwto anglisht).
-- **Data Layer:** Entity Framework Core dhe aksesi nw bazwn e tw dhwnave.
+- **Business Layer:** Application facades, domain services, business rules, and event handling (ide skam qysh me përshkru qëto anglisht).
+- **Data Layer:** Entity Frameëork Core dhe aksesi në bazën e të dhënave.
 
-Rrjedha e punws wshte:
+Rrjedha e punës ështe:
 
 `Presentation → Business → Data`
 
-**MVC (Model-View-Controller) nuk wshtw pwrdorur.**
+**MVC (Model-Vieë-Controller) nuk është përdorur.**
 
 ### Paternat e Dizajnit
 
-Arkitektura pwrshfinw paternat e dizajnit:
+Arkitektura përshfinë paternat e dizajnit:
 
-- **Facade:** Ofron pika hyrjeje tw thjeshtuara nw secilin modul funksional.
-- **Observer:** Lejon qw trajtuesit e njoftimeve tw reagojnw ndaj ngjarjeve tw domenit pa e lidhur ngushtw modulin e Angazhimit me modulet e Raportimit dhe Operacioneve.
+- **Facade:** Ofron pika hyrjeje të thjeshtuara në secilin modul funksional.
+- **Observer:** Lejon që trajtuesit e njoftimeve të reagojnë ndaj ngjarjeve të domenit pa e lidhur ngushtë modulin e Angazhimit me modulet e Raportimit dhe Operacioneve.
 
-## Modulet funksionale (tw shwnuara anglisht)
+## Modulet funksionale (të shënuara anglisht)
 
-| Module                | Responsibilities                                                                                                                 | Pwrgjegjws      |
+| Module                | Përgjegjësitë                                                                                                                    | Përgjegjës      |
 | --------------------- | -------------------------------------------------------------------------------------------------------------------------------- | --------------- |
-| Raportimi & Publikimi | Dorwzimi i raporteve, menaxhimi i kategorive, raportet publike, kwrkimi, dhe detajet e raporteve.                                | Andre Rasi      |
-| Shqyrtimi & Zgjidhja  | Rishikimi i raportit, refuzimi, caktimi, tranzicionet e statusit, historiku i statusit, shwnimet e punws dhe metrikat operative. | Shend Tytynxhiu |
+| Raportimi & Publikimi | Dorëzimi i raporteve, menaxhimi i kategorive, raportet publike, kërkimi, dhe detajet e raporteve.                                | Andre Rasi      |
+| Shqyrtimi & Zgjidhja  | Rishikimi i raportit, refuzimi, caktimi, tranzicionet e statusit, historiku i statusit, shënimet e punës dhe metrikat operative. | Shend Tytynxhiu |
 | Abonimet & Agregimi   | Abonimet, gjenerimi i notifikimeve, agregimi i panelit (dashboard-it)                                                            | Ekloan Kalludra |
 
-### Pwrgjegjwsitw e ekipws
+### Përgjegjësitë e ekipës
 
-cdo anwtar wshtw pwrgjegjws pwr modulin e tij nw tw gjitha shtresat e prezantimit, biznesit dhe tw dhwnave.
+cdo anëtar është përgjegjës për modulin e tij në të gjitha shtresat e prezantimit, biznesit dhe të dhënave.
 
-| Emri            | Moduli                | Pwrgjegjwsi tjera |
+| Emri            | Moduli                | Përgjegjësi tjera |
 | --------------- | --------------------- | ----------------- |
 | Andre Rasi      | Raportimi & Publikimi | ...               |
 | Shend Tytynxhiu | Shqyrtimi & Zgjidhja  | ...               |
 | Ekloan Kalludra | Abonimet & Agregimi   | ...               |
 
-Autentikimi, struktura e bazws tw dhwnave, etj, janw pwrgjegjwsi tw cdo anwtari.
+Autentikimi, struktura e bazës të dhënave, etj, janë përgjegjësi të cdo anëtari.
 
-## Teknologjitw e Pwrdorura (Tech Stack)
+## Teknologjitë e Përdorura (Tech Stack)
 
 ### Backend
 
-- ASP.NET Core Web API
+- ASP.NET Core ëeb API
 - ASP.NET Core Minimal APIs
 - C#
-- Entity Framework Core
+- Entity Frameëork Core
 - Npgsql
 - PostgreSQL
 - ASP.NET Core Identity
 - xUnit
-- Swagger / OpenAPI
+- Sëagger / OpenAPI
 
 ### Frontend
 
@@ -127,7 +127,7 @@ Autentikimi, struktura e bazws tw dhwnave, etj, janw pwrgjegjwsi tw cdo anwtari.
 
 - Git and GitHub
 - GitHub Actions
-- PlantUML / draw.io
+- PlantUML / draë.io
 
 ## Struktura e 'Repository'
 
@@ -170,16 +170,16 @@ PerQytetin/
 └── README.md
 ```
 
-## Fushwveprimi i projektit
+## Fushëveprimi i projektit
 
-Publikimi fillestar pwrqendrohet nw rrjedhwn thelbwsore tw punws pwr raportim dhe zgjidhjen e problemeve nga qytetari nw bashki.
+Publikimi fillestar përqendrohet në rrjedhën thelbësore të punës për raportim dhe zgjidhjen e problemeve nga qytetari në bashki.
 
-Mw poshtw janw jashtw fushwveprimit tw MVP-sw aktuale (duke marrw parasysh kohwn e limituar):
+Më poshtë janë jashtë fushëveprimit të MVP-së aktuale (duke marrë parasysh kohën e limituar):
 
-- Notifikimet pwrmes Email and SMS.
+- Notifikimet përmes Email and SMS.
 - 'Real-time' notifikime.
 - Komentet, diskutimet.
-- Zbulimi i publikimeve tw dyfishta bazuar nw inteligjencwn artificiale
+- Zbulimi i publikimeve të dyfishta bazuar në inteligjencën artificiale
 - Kubernetes dhe microservices.
 - Integrim real.
 
