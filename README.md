@@ -97,7 +97,7 @@ cdo anwtar wshtw pwrgjegjws pwr modulin e tij nw tw gjitha shtresat e prezantimi
 | --------------- | --------------------- | ----------------- |
 | Andre Rasi      | Raportimi & Publikimi | ...               |
 | Shend Tytynxhiu | Shqyrtimi & Zgjidhja  | ...               |
-| Ekloan Kalludra | Abonimet & Agregimi   | ...               |
+| Ekloan Kalludra | Abonimet & Agregimi   | Integrimi i DDD, PostgreSQL (Docker Compose), CI (GitHub Actions), matrica e gjurmueshmërisë |
 
 Autentikimi, struktura e bazws tw dhwnave, etj, janw pwrgjegjwsi tw cdo anwtari.
 
