@@ -1,231 +1,231 @@
-# Engagement & Insights — User Stories and Acceptance Criteria
+# Abonimet & Agregimi — Rastet e përdorimit (User Stories) dhe kriteret e pranimit
 
-**Module owner:** Ekloan Kalludra (Member C)
-**Module:** Abonimet & Agregimi — Engagement & Insights (subscriptions, in-app notifications, dashboard)
-**Status:** Day 1 draft — to be frozen together with the MVP scope
+**Përgjegjës i modulit:** Ekloan Kalludra (Anëtari C)
+**Moduli:** Abonimet & Agregimi — Engagement & Insights (abonimet, njoftimet brenda aplikacionit, paneli)
+**Statusi:** Draft i Ditës 1 — do të finalizohet bashkë me fushëveprimin e MVP-së
 
 ---
 
-## 1. Module purpose
+## 1. Qëllimi i modulit
 
-Engagement & Insights keeps people informed about reports they care about and gives
-ministry staff a summary view of how the system is performing. It does **not** change
-report data. It only **observes** events from Reporting and Operations and **reads**
-metrics through their provided interfaces.
+Abonimet & Agregimi i mban përdoruesit të informuar për raportet që u interesojnë dhe i
+jep stafit të ministrisë një pasqyrë të përgjithshme të punës së sistemit. Moduli **nuk**
+ndryshon të dhënat e raporteve. Ai vetëm **vëzhgon** ngjarjet nga modulet Raportimi dhe
+Shqyrtimi dhe **lexon** metrikat përmes ndërfaqeve që ato ofrojnë.
 
-## 2. Actors
+## 2. Aktorët
 
-| Actor | What they do in this module |
+| Aktori | Çfarë bën në këtë modul |
 |---|---|
-| Citizen | Subscribes/unsubscribes to reports, reads notifications |
-| Ministry staff | Views the dashboard; can also receive notifications for subscribed reports |
-| Administrator | Views the dashboard |
-| System (event observer) | Creates subscriptions and notifications when events arrive |
-| Anonymous visitor | No access to this module |
+| Qytetari | Abonohet/çabonohet në raporte, lexon njoftimet |
+| Stafi i ministrisë | Shikon panelin; mund të marrë edhe njoftime për raportet ku është abonuar |
+| Administratori | Shikon panelin |
+| Sistemi (vëzhguesi i ngjarjeve) | Krijon abonime dhe njoftime kur arrijnë ngjarjet |
+| Vizitori anonim | Nuk ka qasje në këtë modul |
 
-## 3. User stories
+## 3. Rastet e përdorimit
 
-### Subscriptions
+### Abonimet
 
-**ENG-01 — Automatic subscription for the reporter**
-As a citizen, I want to be subscribed automatically to the report I submit, so that I
-am informed about its progress without doing anything extra.
+**ENG-01 — Abonim automatik për raportuesin**
+Si qytetar, dua të abonohem automatikisht në raportin që dorëzoj, që të informohem për
+progresin e tij pa bërë asgjë shtesë.
 
-- Given a citizen submits a report successfully
-  When the `ReportSubmitted` event is handled
-  Then an active subscription exists for that citizen and report.
-- The citizen receives one notification of type `ReportReceived` with the report's
-  reference code.
-- If the event is handled twice for the same report, there is still only one subscription.
+- Kur qytetari dorëzon me sukses një raport
+  dhe ngjarja `ReportSubmitted` trajtohet,
+  atëherë ekziston një abonim aktiv për atë qytetar dhe raport.
+- Qytetari merr një njoftim të llojit `ReportReceived` me kodin e referencës së raportit.
+- Nëse ngjarja trajtohet dy herë për të njëjtin raport, prapë ekziston vetëm një abonim.
 
-**ENG-02 — Subscribe to a public report**
-As a citizen, I want to follow a public report someone else submitted, so that I know
-when a problem in my neighbourhood is fixed.
+**ENG-02 — Abonimi në një raport publik**
+Si qytetar, dua të ndjek një raport publik të dorëzuar nga dikush tjetër, që ta di kur
+rregullohet një problem në lagjen time.
 
-- Given I am logged in and the report exists and is public
-  When I click "Follow"
-  Then an active subscription is created and the button changes to "Unfollow".
-- Subscribing to a report I already follow returns success and creates no duplicate.
-- Subscribing to a rejected/non-existent report returns 404 and creates nothing.
-- Anonymous users see the button disabled with a "Log in to follow" hint.
+- Kur jam i kyçur dhe raporti ekziston dhe është publik,
+  dhe klikoj "Ndiq",
+  atëherë krijohet një abonim aktiv dhe butoni ndryshon në "Mos ndiq".
+- Abonimi në një raport që e ndjek tashmë kthen sukses dhe nuk krijon dyfishim.
+- Abonimi në një raport të refuzuar ose që nuk ekziston kthen 404 dhe nuk krijon asgjë.
+- Përdoruesit anonimë e shohin butonin të çaktivizuar me tekstin "Kyçu për të ndjekur".
 
-**ENG-03 — Unsubscribe**
-As a citizen, I want to stop following a report, so that I no longer receive its updates.
+**ENG-03 — Çabonimi**
+Si qytetar, dua të ndaloj së ndjekuri një raport, që të mos marr më përditësime për të.
 
-- Given I have an active subscription
-  When I click "Unfollow"
-  Then the subscription is removed and I receive no further notifications for that report.
-- Existing notifications for that report stay in my list.
-- Unsubscribing when not subscribed returns success and changes nothing.
+- Kur kam një abonim aktiv
+  dhe klikoj "Mos ndiq",
+  atëherë abonimi fshihet dhe nuk marr më njoftime për atë raport.
+- Njoftimet ekzistuese për atë raport mbeten në listën time.
+- Çabonimi kur nuk jam i abonuar kthen sukses dhe nuk ndryshon asgjë.
 
-**ENG-04 — View my subscriptions**
-As a citizen, I want to see which reports I follow, so that I can manage them.
+**ENG-04 — Shikimi i abonimeve të mia**
+Si qytetar, dua të shoh cilat raporte i ndjek, që t'i menaxhoj.
 
-- The list shows reference code, title, current status and date followed.
-- Newest first, paginated (20 per page).
-- I only see my own subscriptions.
+- Lista shfaq kodin e referencës, titullin, statusin aktual dhe datën e abonimit.
+- Më të rejat në fillim, me faqe (20 për faqe).
+- Shoh vetëm abonimet e mia.
 
-### Notifications
+### Njoftimet
 
-**ENG-05 — Notification on status change**
-As a subscriber, I want a notification when a report's status changes, so that I know
-what is happening with it.
+**ENG-05 — Njoftim kur ndryshon statusi**
+Si abonent, dua të marr njoftim kur ndryshon statusi i një raporti, që ta di çfarë po
+ndodh me të.
 
-- Given a report has N active subscribers
-  When one successful `ReportStatusChanged` event is handled
-  Then exactly N notifications are created — one per subscriber.
-- The notification contains the reference code, the new status and the time of the change.
-- A staff note is included only if it is marked public (internal work notes are never shown).
-- An invalid/rejected transition publishes no event, so no notification is created.
-- The staff member who made the change is not notified about their own action.
+- Kur një raport ka N abonentë aktivë
+  dhe trajtohet një ngjarje e suksesshme `ReportStatusChanged`,
+  atëherë krijohen saktësisht N njoftime — një për secilin abonent.
+- Njoftimi përmban kodin e referencës, statusin e ri dhe kohën e ndryshimit.
+- Shënimi i stafit përfshihet vetëm nëse është i shënuar si publik (shënimet e brendshme
+  të punës nuk shfaqen kurrë).
+- Një tranzicion i pavlefshëm/i refuzuar nuk publikon ngjarje, prandaj nuk krijohet njoftim.
+- Anëtari i stafit që e bëri ndryshimin nuk njoftohet për veprimin e vet.
 
-**ENG-06 — View my notifications**
-As a logged-in user, I want to see my notifications, so that I can catch up on updates.
+**ENG-06 — Shikimi i njoftimeve të mia**
+Si përdorues i kyçur, dua t'i shoh njoftimet e mia, që të jem në dijeni për përditësimet.
 
-- Newest first, paginated (20 per page).
-- Unread notifications are visually different from read ones.
-- Clicking a notification opens the related report's details page and marks it as read.
-- Empty state: "You have no notifications yet."
+- Më të rejat në fillim, me faqe (20 për faqe).
+- Njoftimet e palexuara dallohen vizualisht nga ato të lexuara.
+- Klikimi i një njoftimi hap faqen e detajeve të raportit dhe e shënon si të lexuar.
+- Kur lista është bosh: "Nuk keni ende njoftime."
 
-**ENG-07 — Unread counter**
-As a logged-in user, I want to see how many unread notifications I have, so that I
-notice new updates.
+**ENG-07 — Numëruesi i të palexuarave**
+Si përdorues i kyçur, dua të shoh sa njoftime të palexuara kam, që t'i vërej përditësimet e reja.
 
-- The navigation bar shows a badge with the unread count; hidden when the count is 0.
-- Counts above 99 are shown as "99+".
-- The count refreshes on page navigation and at least every 60 seconds (polling — no
-  real-time/SignalR in the MVP).
+- Shiriti i navigimit shfaq një shenjë me numrin e të palexuarave; fshihet kur numri është 0.
+- Numrat mbi 99 shfaqen si "99+".
+- Numri rifreskohet gjatë navigimit dhe të paktën çdo 60 sekonda (polling — pa
+  real-time/SignalR në MVP).
 
-**ENG-08 — Mark one notification as read**
-As a user, I want to mark a notification as read, so that my unread count is accurate.
+**ENG-08 — Shënimi i një njoftimi si të lexuar**
+Si përdorues, dua ta shënoj një njoftim si të lexuar, që numri i të palexuarave të jetë i saktë.
 
-- Given the notification belongs to me
-  When I mark it as read
-  Then `isRead = true` and the unread count decreases by one.
-- Marking an already-read notification changes nothing and returns success.
+- Kur njoftimi është imi
+  dhe e shënoj si të lexuar,
+  atëherë `isRead = true` dhe numri i të palexuarave zvogëlohet për një.
+- Shënimi i një njoftimi tashmë të lexuar nuk ndryshon asgjë dhe kthen sukses.
 
-**ENG-09 — Mark all as read**
-As a user, I want to mark all my notifications as read at once.
+**ENG-09 — Shëno të gjitha si të lexuara**
+Si përdorues, dua t'i shënoj të gjitha njoftimet e mia si të lexuara njëherësh.
 
-- All my unread notifications become read; the badge disappears.
-- Other users' notifications are not affected.
+- Të gjitha njoftimet e mia të palexuara bëhen të lexuara; shenja zhduket.
+- Njoftimet e përdoruesve të tjerë nuk preken.
 
-**ENG-10 — Notification privacy**
-As a user, I want my notifications to be private.
+**ENG-10 — Privatësia e njoftimeve**
+Si përdorues, dua që njoftimet e mia të jenë private.
 
-- Requesting or modifying another user's notification returns 404 (do not reveal that it
-  exists) and changes nothing.
-- Anonymous requests to any notification endpoint return 401.
+- Kërkesa për të lexuar ose ndryshuar njoftimin e një përdoruesi tjetër kthen 404 (pa
+  zbuluar se ekziston) dhe nuk ndryshon asgjë.
+- Kërkesat anonime në çdo endpoint të njoftimeve kthejnë 401.
 
-### Dashboard
+### Paneli (Dashboard)
 
-**ENG-11 — Reports by status**
-As ministry staff, I want to see how many reports are in each status, so that I can see
-the workload.
+**ENG-11 — Raportet sipas statusit**
+Si staf i ministrisë, dua të shoh sa raporte janë në secilin status, që ta shoh ngarkesën e punës.
 
-- Shows a count for each status: Submitted, InReview, Assigned, InProgress, Resolved, Rejected.
-- Statuses with zero reports are shown with 0, not hidden.
-- Data comes from `IOperationsMetrics`.
+- Shfaqet numri për çdo status: Submitted, InReview, Assigned, InProgress, Resolved, Rejected.
+- Statuset pa raporte shfaqen me 0, nuk fshihen.
+- Të dhënat vijnë nga `IOperationsMetrics`.
 
-**ENG-12 — Reports by category**
-As ministry staff, I want to see how many reports exist per category, so that I know
-which infrastructure problems are most common.
+**ENG-12 — Raportet sipas kategorisë**
+Si staf i ministrisë, dua të shoh sa raporte ka për secilën kategori, që ta di cilat
+probleme të infrastrukturës janë më të shpeshta.
 
-- Shows each active category with its report count, sorted by count descending.
-- Data comes from `IReportCatalog` (Reporting module).
+- Shfaqet çdo kategori aktive me numrin e raporteve, e renditur nga më e madhja.
+- Të dhënat vijnë nga `IReportCatalog` (moduli Raportimi).
 
-**ENG-13 — Average resolution time**
-As ministry staff, I want to see the average time from submission to resolution, so that
-I can measure performance.
+**ENG-13 — Koha mesatare e zgjidhjes**
+Si staf i ministrisë, dua të shoh kohën mesatare nga dorëzimi deri te zgjidhja, që ta mas
+performancën.
 
-- Calculated only from reports with status Resolved.
-- Shown in days and hours (e.g. "3 d 4 h").
-- If no reports are resolved yet, shows "No resolved reports yet" instead of 0.
+- Llogaritet vetëm nga raportet me status Resolved.
+- Shfaqet në ditë dhe orë (p.sh. "3 d 4 h").
+- Nëse ende nuk ka raporte të zgjidhura, shfaqet "Ende nuk ka raporte të zgjidhura" në vend të 0.
 
-**ENG-14 — Dashboard access**
-As an administrator, I want only staff and admins to see the dashboard.
+**ENG-14 — Qasja në panel**
+Si administrator, dua që vetëm stafi dhe administratorët ta shohin panelin.
 
-- Staff and Administrator roles get 200.
-- Citizen gets 403; anonymous gets 401.
-- The dashboard link is hidden from citizens in the UI.
-- Dashboard loads within 2 seconds against the large seeded dataset (quality scenario C1).
+- Rolet Staff dhe Admin marrin 200.
+- Citizen merr 403; anonimi merr 401.
+- Linku i panelit fshihet për qytetarët në UI.
+- Paneli ngarkohet brenda 2 sekondave me të dhënat e shumta testuese (skenari i cilësisë C1).
 
-## 4. Business rules
+## 4. Rregullat e biznesit
 
-| ID | Rule |
+| ID | Rregulli |
 |---|---|
-| BR-E1 | At most one active subscription per (user, report). |
-| BR-E2 | One successful status change → exactly one notification per active subscriber. |
-| BR-E3 | Notifications are only ever created by event observers, never directly by the UI. |
-| BR-E4 | A user can only read or modify their own notifications and subscriptions. |
-| BR-E5 | Engagement never changes report status or report data. |
-| BR-E6 | Internal work notes never appear in notifications. |
+| BR-E1 | Më së shumti një abonim aktiv për (user, report). |
+| BR-E2 | Një ndryshim i suksesshëm statusi → saktësisht një njoftim për çdo abonent aktiv. |
+| BR-E3 | Njoftimet krijohen vetëm nga vëzhguesit e ngjarjeve, kurrë drejtpërdrejt nga UI. |
+| BR-E4 | Përdoruesi mund t'i lexojë ose ndryshojë vetëm njoftimet dhe abonimet e veta. |
+| BR-E5 | Moduli nuk ndryshon kurrë statusin ose të dhënat e raportit. |
+| BR-E6 | Shënimet e brendshme të punës nuk shfaqen kurrë në njoftime. |
 
-## 5. Externally visible states
+## 5. Gjendjet e dukshme nga jashtë
 
-- **Subscription:** `Unsubscribed` → `Subscribed` → `Unsubscribed`
-- **Notification:** `Unread` → `Read` (one-way)
+- **Abonimi:** `Unsubscribed` → `Subscribed` → `Unsubscribed`
+- **Njoftimi:** `Unread` → `Read` (vetëm në një drejtim)
 
-## 6. What this module needs from other modules
+## 6. Çfarë i nevojitet këtij moduli nga modulet tjera
 
-Agree on these with Andre (Reporting) and Shend (Operations) on Day 1–2 so nobody is blocked in Week 2.
+Duhet të merremi vesh me Andren (Raportimi) dhe Shendin (Shqyrtimi) në Ditën 1–2, që
+askush të mos bllokohet në Javën 2.
 
-**Events consumed (Observer pattern):**
+**Ngjarjet që konsumohen (paterni Observer):**
 
 ```csharp
-// published by Reporting (Andre)
+// publikohet nga Raportimi (Andre)
 public record ReportSubmitted(
-    Guid ReportId, string ReferenceCode, Guid CitizenId,
-    Guid CategoryId, DateTime SubmittedAt);
+    int ReportId, string ReferenceCode, int CitizenId,
+    int CategoryId, DateTime SubmittedAt);
 
-// published by Operations (Shend)
+// publikohet nga Shqyrtimi (Shend)
 public record ReportStatusChanged(
-    Guid ReportId, string ReferenceCode,
+    int ReportId, string ReferenceCode,
     ReportStatus FromStatus, ReportStatus ToStatus,
-    Guid ChangedByUserId, DateTime ChangedAt, string? PublicNote);
+    int ChangedByUserId, DateTime ChangedAt, string? PublicNote);
 ```
 
-**Required interfaces:**
+**Ndërfaqet e kërkuara:**
 
 ```csharp
-// provided by Operations (Shend)
+// ofrohet nga Shqyrtimi (Shend)
 public interface IOperationsMetrics
 {
     Task<IReadOnlyDictionary<ReportStatus, int>> GetCountsByStatusAsync(CancellationToken ct);
     Task<TimeSpan?> GetAverageResolutionTimeAsync(CancellationToken ct);
 }
 
-// provided by Reporting (Andre)
+// ofrohet nga Raportimi (Andre)
 public interface IReportCatalog
 {
-    Task<bool> IsPublicAsync(Guid reportId, CancellationToken ct);
+    Task<bool> IsPublicAsync(int reportId, CancellationToken ct);
     Task<IReadOnlyList<CategoryCount>> GetCountsByCategoryAsync(CancellationToken ct);
 }
 ```
 
-## 7. Planned endpoints (Minimal API — no controllers)
+## 7. Endpoint-et e planifikuara (Minimal API — pa controllers)
 
-| Method | Route | Story | Role |
+| Metoda | Rruga | Rasti | Roli |
 |---|---|---|---|
-| POST | `/api/reports/{id}/subscription` | ENG-02 | Authenticated |
-| DELETE | `/api/reports/{id}/subscription` | ENG-03 | Authenticated |
-| GET | `/api/subscriptions?page=` | ENG-04 | Authenticated |
-| GET | `/api/notifications?page=` | ENG-06 | Authenticated |
-| GET | `/api/notifications/unread-count` | ENG-07 | Authenticated |
-| PATCH | `/api/notifications/{id}/read` | ENG-08 | Authenticated (owner) |
-| PATCH | `/api/notifications/read-all` | ENG-09 | Authenticated |
+| POST | `/api/reports/{id}/subscription` | ENG-02 | I kyçur |
+| DELETE | `/api/reports/{id}/subscription` | ENG-03 | I kyçur |
+| GET | `/api/subscriptions?page=` | ENG-04 | I kyçur |
+| GET | `/api/notifications?page=` | ENG-06 | I kyçur |
+| GET | `/api/notifications/unread-count` | ENG-07 | I kyçur |
+| PATCH | `/api/notifications/{id}/read` | ENG-08 | I kyçur (pronari) |
+| PATCH | `/api/notifications/read-all` | ENG-09 | I kyçur |
 | GET | `/api/dashboard` | ENG-11–13 | Staff, Admin |
 
-## 8. Out of scope (MVP)
+## 8. Jashtë fushëveprimit (MVP)
 
-Email/SMS delivery, push notifications, real-time SignalR, notification preferences per
-type, exporting dashboard data, date-range filters, charts beyond simple bar/number tiles.
+Njoftimet me Email/SMS, push notifications, real-time SignalR, preferencat e njoftimeve
+sipas llojit, eksportimi i të dhënave të panelit, filtrat sipas datave, grafikët përtej
+shiritave të thjeshtë dhe numrave.
 
-## 9. Traceability (starter)
+## 9. Gjurmueshmëria (fillestare)
 
-| Story | Conceptual classes | Quality scenario |
+| Rasti | Klasat konceptuale | Skenari i cilësisë |
 |---|---|---|
 | ENG-01–04 | Subscription, User, Report | — |
-| ENG-05 | Notification, Subscription, StatusChange | C2 (exactly one notification per subscriber) |
-| ENG-06–10 | Notification, User | B2-style security (owner-only access) |
-| ENG-11–14 | Report, Category, StatusChange | C1 (dashboard ≤ 2 s) |
+| ENG-05 | Notification, Subscription, StatusChange | C2 (saktësisht një njoftim për abonent) |
+| ENG-06–10 | Notification, User | Siguria (qasje vetëm për pronarin) |
+| ENG-11–14 | Report, Category, StatusChange | C1 (paneli ≤ 2 s) |
