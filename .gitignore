@@ -4,7 +4,7 @@
 !.env.example
 secrets.json
 appsettings.*.local.json
-
+uploads/
 .vscode/*
 
 # Backend
