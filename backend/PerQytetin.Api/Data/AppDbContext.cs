@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
+using PerQytetin.Api.Data.Engagement;
 using PerQytetin.Api.Data.Operations;
 using PerQytetin.Api.Data.Reporting;
 using PerQytetin.Api.Data.Shared;
@@ -20,6 +21,10 @@ public class AppDbContext : IdentityDbContext<ApplicationUser, IdentityRole<int>
 
     // Raportimi & Publikimi (Reporting)
     public DbSet<Report> Reports => Set<Report>();
+
+    // Abonimet & Agregimi (Engagement)
+    public DbSet<Subscription> Subscriptions => Set<Subscription>();
+    public DbSet<Notification> Notifications => Set<Notification>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -92,6 +97,45 @@ public class AppDbContext : IdentityDbContext<ApplicationUser, IdentityRole<int>
                 .OnDelete(DeleteBehavior.Restrict);
 
             b.HasIndex(x => x.ReportId);
+        });
+
+        modelBuilder.Entity<Subscription>(b =>
+        {
+            b.ToTable("subscriptions");
+            b.HasKey(x => x.Id);
+
+            b.HasOne(x => x.User)
+                .WithMany()
+                .HasForeignKey(x => x.UserId)
+                .OnDelete(DeleteBehavior.Cascade);
+            b.HasOne(x => x.Report)
+                .WithMany()
+                .HasForeignKey(x => x.ReportId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            // nje abonim per (user, report)
+            b.HasIndex(x => new { x.UserId, x.ReportId }).IsUnique();
+            b.HasIndex(x => x.ReportId);
+        });
+
+        modelBuilder.Entity<Notification>(b =>
+        {
+            b.ToTable("notifications");
+            b.HasKey(x => x.Id);
+            b.Property(x => x.Type).HasConversion<string>().HasMaxLength(30);
+            b.Property(x => x.Message).IsRequired().HasMaxLength(500);
+
+            b.HasOne(x => x.User)
+                .WithMany()
+                .HasForeignKey(x => x.UserId)
+                .OnDelete(DeleteBehavior.Cascade);
+            b.HasOne(x => x.Report)
+                .WithMany()
+                .HasForeignKey(x => x.ReportId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            // lista e njoftimeve dhe numri i te palexuarave
+            b.HasIndex(x => new { x.UserId, x.IsRead, x.CreatedAt });
         });
 
         modelBuilder.Entity<Report>(r =>
