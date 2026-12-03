@@ -1,0 +1,28 @@
+sequenceDiagram
+    autonumber
+    actor Staf as Stafi / Admin
+    participant UI as React UI
+    participant EP as DashboardEndpoints
+    participant F as EngagementFacade
+    participant DS as DashboardService
+    participant OPS as IOperationsMetrics<br/>(Shqyrtimi & Zgjidhja)
+    participant CAT as IReportCatalog<br/>(Raportimi & Publikimi)
+
+    Staf->>UI: hap panelin
+    UI->>EP: GET /api/dashboard
+    alt përdoruesi nuk ka rolin Staff ose Admin
+        EP-->>UI: 403 Forbidden
+    else roli Staff ose Admin
+        EP->>F: GetDashboard()
+        F->>DS: BuildDashboardAsync()
+        DS->>OPS: GetCountsByStatusAsync()
+        OPS-->>DS: numrat sipas statusit
+        DS->>CAT: GetCountsByCategoryAsync()
+        CAT-->>DS: numrat sipas kategorisë
+        DS->>OPS: GetAverageResolutionTimeAsync()
+        OPS-->>DS: koha mesatare (ose null)
+        DS-->>F: DashboardDto
+        F-->>EP: DashboardDto
+        EP-->>UI: 200 OK (JSON)
+        UI-->>Staf: shfaq statistikat
+    end
