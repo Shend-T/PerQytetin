@@ -54,7 +54,7 @@ public class AppDbContext : IdentityDbContext<ApplicationUser, IdentityRole<int>
                 .HasForeignKey(x => x.DepartmentId)
                 .OnDelete(DeleteBehavior.Restrict);
             b.HasOne(x => x.AssignedToUser)
-                .WithMany()
+                .WithMany(u => u.Assignments)
                 .HasForeignKey(x => x.AssignedToUserId)
                 .OnDelete(DeleteBehavior.Restrict);
 
@@ -105,7 +105,7 @@ public class AppDbContext : IdentityDbContext<ApplicationUser, IdentityRole<int>
             b.HasKey(x => x.Id);
 
             b.HasOne(x => x.User)
-                .WithMany()
+                .WithMany(u => u.Subscriptions)
                 .HasForeignKey(x => x.UserId)
                 .OnDelete(DeleteBehavior.Cascade);
             b.HasOne(x => x.Report)
@@ -126,7 +126,7 @@ public class AppDbContext : IdentityDbContext<ApplicationUser, IdentityRole<int>
             b.Property(x => x.Message).IsRequired().HasMaxLength(500);
 
             b.HasOne(x => x.User)
-                .WithMany()
+                .WithMany(u => u.Notifications)
                 .HasForeignKey(x => x.UserId)
                 .OnDelete(DeleteBehavior.Cascade);
             b.HasOne(x => x.Report)
