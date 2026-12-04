@@ -1,0 +1,33 @@
+sequenceDiagram
+    autonumber
+    actor Q as Qytetari
+    participant UI as React UI
+    participant EP as ReportEndpoints
+    participant F as ReportFacade / ReportService
+    participant DB as Data Layer / PostgreSQL
+    participant E as Event Dispatcher / Engagement
+
+    Q->>UI: plotwson raportin, vendndodhjen dhe fotografinw
+    UI->>EP: POST /api/reports
+    Note over EP: Anonimi merr 401, roli qw nuk wshtw Citizen merr 403
+    EP->>F: SubmitReport(command, userId)
+    F->>F: validon fushat, kategorinw, koordinatat dhe fotografinw
+
+    alt tew dhwnat ose fotografia nuk janw tw vlefshme
+        F-->>EP: ValidationException
+        EP-->>UI: 400 Bad Request
+        UI-->>Q: shfaq mesazhin e gabimit
+        Note over F,DB: Nuk ruhet raport i pjesshwm dhe nuk publikohet ngjarje
+    else tew dhwnat janw tw vlefshme
+        F->>DB: IPhotoStorage ruaj fotografinw JPG/PNG
+        DB-->>F: fileUrl
+        F->>DB: ReportRepository ruaj Report (Submitted) + ReportPhoto
+        DB-->>F: ReportId dhe referenceCode
+        F->>E: Dispatch(ReportSubmitted)
+        E->>E: ReportSubmittedHandler
+        E->>DB: ruaj Subscription + Notification
+        Note over F,E: Ruajtja dhe vwhguesi bwnen bashkw, deshtimi nuk le pune tw pjesshme
+        F-->>EP: SubmitReportResult(referenceCode)
+        EP-->>UI: 201 Created + referenceCode
+        UI-->>Q: shfaq konfirmimin dhe kodin e raportit
+    end
