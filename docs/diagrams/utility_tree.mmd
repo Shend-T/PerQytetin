@@ -1,0 +1,18 @@
+flowchart LR
+    U([Utility])
+    U --> P[Performanca]
+    U --> R[Besueshmëria]
+    U --> S[Siguria]
+    U --> Us[Përdorshmëria]
+    P --> A1["A1 · Lista e raporteve ≤ 2 s<br/>(H, M) – Andre"]
+    P --> C1["C1 · Paneli ≤ 2 s<br/>(M, M) – Ekloan"]
+    R --> B1["B1 · Tranzicioni i palejuar nuk ndryshon asgjë<br/>(H, L) – Shend"]
+    R --> C2["C2 · Saktësisht 1 njoftim për abonent<br/>(H, M) – Ekloan"]
+    S --> B2["B2 · Qytetari merr 403 për operacionet e stafit<br/>(H, L) – Shend"]
+    Us --> A2["A2 · Dorëzimi i raportit ≤ 3 min<br/>(M, L) – Andre"]
+    classDef attr fill:#EEEDFE,stroke:#534AB7,color:#26215C
+    classDef leaf fill:#E1F5EE,stroke:#0F6E56,color:#04342C
+    classDef mine fill:#FAECE7,stroke:#993C1D,color:#4A1B0C
+    class P,R,S,Us attr
+    class A1,A2,B1,B2 leaf
+    class C1,C2 mine
