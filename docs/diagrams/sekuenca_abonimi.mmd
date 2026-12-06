@@ -1,0 +1,35 @@
+sequenceDiagram
+    autonumber
+    actor Q as Qytetari
+    participant UI as React UI
+    participant EP as SubscriptionEndpoints
+    participant F as IEngagementFacade
+    participant SS as SubscriptionService
+    participant CAT as IReportCatalog<br/>(Raportimi & Publikimi)
+    participant DB as AppDbContext
+
+    Q->>UI: kliko "Ndiq"
+    UI->>EP: POST /api/reports/{reportId}/subscription
+    EP->>F: SubscribeAsync(userId, reportId)
+    F->>SS: SubscribeAsync(userId, reportId)
+    SS->>CAT: IsPublicAsync(reportId)
+    alt raporti nuk ekziston / nuk është publik
+        CAT-->>SS: false
+        SS-->>EP: false
+        EP-->>UI: 404 ReportNotFound
+    else raporti publik
+        CAT-->>SS: true
+        SS->>SS: EnsureSubscribedAsync(userId, reportId)
+        Note over SS: nëse abonimi ekziston → asgjë (idempotent)
+        SS->>DB: SaveChangesAsync()
+        SS-->>EP: true
+        EP-->>UI: 204 No Content
+    end
+
+    Q->>UI: kliko "Mos ndiq"
+    UI->>EP: DELETE /api/reports/{reportId}/subscription
+    EP->>F: UnsubscribeAsync(userId, reportId)
+    F->>SS: UnsubscribeAsync(userId, reportId)
+    SS->>DB: Subscriptions.Remove + SaveChangesAsync()
+    Note over SS,DB: njoftimet e vjetra mbeten
+    EP-->>UI: 204 No Content
