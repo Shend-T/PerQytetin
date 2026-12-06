@@ -1,0 +1,14 @@
+stateDiagram-v2
+    state "Subscription" as S {
+        direction LR
+        [*] --> Unsubscribed
+        Unsubscribed --> Subscribed: SubscribeAsync() / ReportSubmitted
+        Subscribed --> Unsubscribed: UnsubscribeAsync()
+        Subscribed --> Subscribed: SubscribeAsync() – idempotent
+    }
+    state "Notification" as N {
+        direction LR
+        [*] --> Unread: NotifyReporterAsync() / NotifySubscribersAsync()
+        Unread --> Read: MarkReadAsync() / MarkAllReadAsync()
+        Read --> Read: MarkReadAsync() – pa ndryshim
+    }

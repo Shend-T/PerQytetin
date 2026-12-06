@@ -3,24 +3,27 @@ sequenceDiagram
     actor Staf as Stafi / Admin
     participant UI as React UI
     participant EP as DashboardEndpoints
-    participant F as EngagementFacade
+    participant F as IEngagementFacade
     participant DS as DashboardService
     participant OPS as IOperationsMetrics<br/>(Shqyrtimi & Zgjidhja)
     participant CAT as IReportCatalog<br/>(Raportimi & Publikimi)
 
     Staf->>UI: hap panelin
     UI->>EP: GET /api/dashboard
-    alt përdoruesi nuk ka rolin Staff ose Admin
+    alt anonim
+        EP-->>UI: 401 Unauthorized
+    else roli Citizen
         EP-->>UI: 403 Forbidden
     else roli Staff ose Admin
-        EP->>F: GetDashboard()
+        EP->>F: GetDashboardAsync()
         F->>DS: BuildDashboardAsync()
         DS->>OPS: GetCountsByStatusAsync()
         OPS-->>DS: numrat sipas statusit
         DS->>CAT: GetCountsByCategoryAsync()
-        CAT-->>DS: numrat sipas kategorisë
+        CAT-->>DS: List<CategoryCount>
         DS->>OPS: GetAverageResolutionTimeAsync()
-        OPS-->>DS: koha mesatare (ose null)
+        OPS-->>DS: TimeSpan? (null = pa raporte të zgjidhura)
+        Note over DS: statuset pa raporte → 0<br/>kategoritë sipas numrit ↓
         DS-->>F: DashboardDto
         F-->>EP: DashboardDto
         EP-->>UI: 200 OK (JSON)

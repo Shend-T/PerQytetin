@@ -1,0 +1,19 @@
+sequenceDiagram
+    autonumber
+    participant PUB as Raportimi & Publikimi<br/>(publikuesi)
+    participant D as IDomainEventDispatcher
+    participant H as ReportSubmittedHandler
+    participant SS as SubscriptionService
+    participant NS as NotificationService
+    participant DB as AppDbContext
+
+    Note over PUB: pasi raporti është ruajtur me sukses
+    PUB->>D: DispatchAsync(ReportSubmitted)
+    D->>H: HandleAsync(ReportSubmitted)
+    H->>SS: EnsureSubscribedAsync(e.CitizenId, e.ReportId)
+    SS->>DB: Subscriptions.Add (vetëm nëse nuk ekziston)
+    H->>NS: NotifyReporterAsync(e)
+    NS->>DB: Notifications.Add ReportReceived (vetëm nëse nuk ekziston)
+    D-->>PUB: 
+    PUB->>DB: SaveChangesAsync()
+    Note over PUB,DB: ngjarja e trajtuar dy herë → prapë 1 abonim dhe 1 njoftim

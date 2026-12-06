@@ -1,27 +1,20 @@
 sequenceDiagram
     autonumber
-    actor Staf as Stafi
-    participant OEP as OperationsEndpoints
-    participant OF as OperationsFacade
+    participant PUB as Shqyrtimi & Zgjidhja<br/>(publikuesi)
     participant D as IDomainEventDispatcher
     participant H as ReportStatusChangedHandler
     participant NS as NotificationService
-    participant DB as PostgreSQL
+    participant DB as AppDbContext<br/>(PostgreSQL)
 
-    Staf->>OEP: kërkesë për ndryshim statusi
-    OEP->>OF: ChangeStatus(reportId, target, note)
-    alt tranzicioni nuk lejohet
-        OF-->>OEP: InvalidStatusTransitionException
-        OEP-->>Staf: 400 – asnjë ndryshim, asnjë njoftim
-    else tranzicioni lejohet
-        OF->>DB: ruaj statusin + StatusChange
-        OF->>D: Dispatch(ReportStatusChanged)
-        D->>H: Handle(ReportStatusChanged)
-        H->>NS: NotifySubscribersAsync(reportId, authorId)
-        NS->>DB: lexo abonentët aktivë (pa autorin)
-        DB-->>NS: N abonentë
-        NS->>DB: krijo N njoftime (StatusChanged)
-        Note over OF,DB: I njëjti transaksion – ose ruhen të gjitha, ose asgjë
-        OF-->>OEP: sukses
-        OEP-->>Staf: 200 OK
-    end
+    Note over PUB: vetëm pas një tranzicioni të lejuar<br/>(tranzicion i refuzuar → asnjë ngjarje)
+    PUB->>D: DispatchAsync(ReportStatusChanged)
+    D->>H: HandleAsync(ReportStatusChanged)
+    H->>NS: NotifySubscribersAsync(e)
+    NS->>DB: Subscriptions ku ReportId = e.ReportId<br/>dhe UserId ≠ e.ChangedByUserId
+    DB-->>NS: N abonentë
+    NS->>DB: Notifications.Add × N (StatusChanged)
+    NS-->>H: N
+    H-->>D: 
+    D-->>PUB: 
+    PUB->>DB: SaveChangesAsync()
+    Note over PUB,DB: një transaksion: statusi + StatusChange + N njoftime<br/>ose ruhen të gjitha, ose asgjë

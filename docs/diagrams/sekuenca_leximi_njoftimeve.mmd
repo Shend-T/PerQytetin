@@ -1,0 +1,36 @@
+sequenceDiagram
+    autonumber
+    actor U as Përdoruesi i kyçur
+    participant UI as React UI
+    participant EP as NotificationEndpoints
+    participant F as IEngagementFacade
+    participant NS as NotificationService
+    participant DB as AppDbContext
+
+    loop gjatë navigimit dhe çdo 60 s
+        UI->>EP: GET /api/notifications/unread-count
+        EP->>F: GetUnreadCountAsync(userId)
+        F->>NS: GetUnreadCountAsync(userId)
+        NS->>DB: Count(UserId = userId, IsRead = false)
+        EP-->>UI: 200 { count }
+    end
+
+    U->>UI: hap njoftimet
+    UI->>EP: GET /api/notifications?page=1
+    EP->>F: GetMyNotificationsAsync(userId, page)
+    F->>NS: GetForUserAsync(userId, page)
+    NS->>DB: më të rejat në fillim, 20 për faqe
+    EP-->>UI: 200 PagedResult<NotificationDto>
+
+    U->>UI: kliko një njoftim
+    UI->>EP: PATCH /api/notifications/{notificationId}/read
+    EP->>F: MarkNotificationReadAsync(notificationId, userId)
+    F->>NS: MarkReadAsync(notificationId, userId)
+    alt nuk ekziston ose i përket tjetërkujt
+        NS-->>EP: false
+        EP-->>UI: 404 NotificationNotFound
+    else njoftimi i përdoruesit
+        NS->>DB: IsRead = true + SaveChangesAsync()
+        NS-->>EP: true
+        EP-->>UI: 204 No Content
+    end

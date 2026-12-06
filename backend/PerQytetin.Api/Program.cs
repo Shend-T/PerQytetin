@@ -4,6 +4,7 @@ using PerQytetin.Api.Business.Shared;
 using PerQytetin.Api.Data;
 using PerQytetin.Api.Data.Shared;
 using PerQytetin.Api.Middleware;
+using PerQytetin.Api.Presentation.Engagement;
 using PerQytetin.Api.Presentation.Shared;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -63,6 +64,9 @@ builder
 
 builder.Services.AddScoped<AuthService>();
 
+// Abonimet & Agregimi (Engagement)
+builder.Services.AddEngagementModule();
+
 var app = builder.Build();
 
 app.UseMiddleware<ExceptionHandlingMiddleware>();
@@ -78,6 +82,9 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapGroup("/api/auth").WithTags("Auth").MapAuthEndpoints();
+
+// Abonimet & Agregimi
+app.MapEngagementEndpoints();
 
 using (var scope = app.Services.CreateScope())
 {
