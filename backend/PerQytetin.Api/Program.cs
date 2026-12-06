@@ -84,6 +84,17 @@ using (var scope = app.Services.CreateScope())
     var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole<int>>>();
 
     await RoleSeeder.SeedAsync(roleManager);
+
+    if (app.Environment.IsDevelopment())
+    {
+        await DemoUserSeeder.SeedAsync(
+            scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>(),
+            app.Configuration,
+            scope
+                .ServiceProvider.GetRequiredService<ILoggerFactory>()
+                .CreateLogger("DemoUserSeeder")
+        );
+    }
 }
 
 app.Run();
