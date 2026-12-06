@@ -21,6 +21,8 @@ public class AppDbContext : IdentityDbContext<ApplicationUser, IdentityRole<int>
 
     // Raportimi & Publikimi (Reporting)
     public DbSet<Report> Reports => Set<Report>();
+    public DbSet<Category> Categories => Set<Category>();
+    public DbSet<ReportPhoto> ReportPhotos => Set<ReportPhoto>();
 
     // Abonimet & Agregimi (Engagement)
     public DbSet<Subscription> Subscriptions => Set<Subscription>();
@@ -142,6 +144,44 @@ public class AppDbContext : IdentityDbContext<ApplicationUser, IdentityRole<int>
         {
             r.ToTable("reports");
             r.HasKey(x => x.Id);
+            r.Property(x => x.ReferenceCode).IsRequired().HasMaxLength(50);
+            r.Property(x => x.Title).IsRequired().HasMaxLength(200);
+            r.Property(x => x.Description).IsRequired().HasMaxLength(4000);
+
+            r.HasOne(x => x.Citizen)
+                .WithMany()
+                .HasForeignKey(x => x.CitizenId)
+                .OnDelete(DeleteBehavior.Restrict);
+            r.HasOne(x => x.Category)
+                .WithMany(c => c.Reports)
+                .HasForeignKey(x => x.CategoryId)
+                .OnDelete(DeleteBehavior.Restrict);
+            r.HasOne(x => x.Photo)
+                .WithOne(p => p.Report)
+                .HasForeignKey<ReportPhoto>(p => p.ReportId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            r.HasIndex(x => x.ReferenceCode).IsUnique();
+            r.HasIndex(x => new { x.CategoryId, x.Status });
+            r.HasIndex(x => x.CreatedAt);
+        });
+
+        modelBuilder.Entity<Category>(c =>
+        {
+            c.ToTable("categories");
+            c.HasKey(x => x.Id);
+            c.Property(x => x.Name).IsRequired().HasMaxLength(100);
+            c.Property(x => x.Description).IsRequired().HasMaxLength(500);
+            c.HasIndex(x => x.Name).IsUnique();
+        });
+
+        modelBuilder.Entity<ReportPhoto>(p =>
+        {
+            p.ToTable("report_photos");
+            p.HasKey(x => x.Id);
+            p.Property(x => x.FileUrl).IsRequired().HasMaxLength(500);
+            p.Property(x => x.ContentType).IsRequired().HasMaxLength(100);
+            p.HasIndex(x => x.ReportId).IsUnique();
         });
     }
 }
