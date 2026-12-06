@@ -63,6 +63,8 @@ builder
     .AddPolicy(AppPolicies.Admin, policy => policy.RequireRole(AppRoles.Admin));
 
 builder.Services.AddScoped<AuthService>();
+builder.Services.AddScoped<UserRepository>();
+builder.Services.AddScoped<UserService>();
 
 // Abonimet & Agregimi (Engagement)
 builder.Services.AddEngagementModule();
@@ -82,6 +84,10 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapGroup("/api/auth").WithTags("Auth").MapAuthEndpoints();
+app.MapGroup("/api/users")
+    .WithTags("Users")
+    .RequireAuthorization(AppPolicies.Admin)
+    .MapUserEndpoints();
 
 // Abonimet & Agregimi
 app.MapEngagementEndpoints();
