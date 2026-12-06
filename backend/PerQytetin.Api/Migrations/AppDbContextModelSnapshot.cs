@@ -371,10 +371,15 @@ namespace PerQytetin.Api.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
+                    b.Property<int?>("ApplicationUserId")
+                        .HasColumnType("integer");
+
                     b.Property<int>("Status")
                         .HasColumnType("integer");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("ApplicationUserId");
 
                     b.ToTable("reports", (string)null);
                 });
@@ -510,7 +515,7 @@ namespace PerQytetin.Api.Migrations
                         .IsRequired();
 
                     b.HasOne("PerQytetin.Api.Data.Shared.ApplicationUser", "User")
-                        .WithMany()
+                        .WithMany("Notifications")
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -529,7 +534,7 @@ namespace PerQytetin.Api.Migrations
                         .IsRequired();
 
                     b.HasOne("PerQytetin.Api.Data.Shared.ApplicationUser", "User")
-                        .WithMany()
+                        .WithMany("Subscriptions")
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -542,7 +547,7 @@ namespace PerQytetin.Api.Migrations
             modelBuilder.Entity("PerQytetin.Api.Data.Operations.Assignment", b =>
                 {
                     b.HasOne("PerQytetin.Api.Data.Shared.ApplicationUser", "AssignedToUser")
-                        .WithMany()
+                        .WithMany("Assignments")
                         .HasForeignKey("AssignedToUserId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
@@ -604,9 +609,27 @@ namespace PerQytetin.Api.Migrations
                     b.Navigation("Report");
                 });
 
+            modelBuilder.Entity("PerQytetin.Api.Data.Reporting.Report", b =>
+                {
+                    b.HasOne("PerQytetin.Api.Data.Shared.ApplicationUser", null)
+                        .WithMany("Reports")
+                        .HasForeignKey("ApplicationUserId");
+                });
+
             modelBuilder.Entity("PerQytetin.Api.Data.Operations.Department", b =>
                 {
                     b.Navigation("Assignments");
+                });
+
+            modelBuilder.Entity("PerQytetin.Api.Data.Shared.ApplicationUser", b =>
+                {
+                    b.Navigation("Assignments");
+
+                    b.Navigation("Notifications");
+
+                    b.Navigation("Reports");
+
+                    b.Navigation("Subscriptions");
                 });
 #pragma warning restore 612, 618
         }
