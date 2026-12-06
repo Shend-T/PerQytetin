@@ -1,20 +1,75 @@
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using PerQytetin.Api.Business.Shared;
 using PerQytetin.Api.Data;
+using PerQytetin.Api.Data.Shared;
 using PerQytetin.Api.Middleware;
 using PerQytetin.Api.Presentation.Engagement;
+using PerQytetin.Api.Presentation.Shared;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddOpenApi();
 
+builder
+    .Services.AddIdentityCore<ApplicationUser>()
+    .AddRoles<IdentityRole<int>>()
+    .AddEntityFrameworkStores<AppDbContext>();
+
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseNpgsql(builder.Configuration.GetConnectionString("Default"))
 );
+
+builder
+    .Services.AddIdentityCore<ApplicationUser>(options =>
+    {
+        options.User.RequireUniqueEmail = true;
+        options.Password.RequiredLength = 8;
+        options.Password.RequireDigit = true;
+        options.Password.RequireLowercase = true;
+        options.Password.RequireUppercase = true;
+        options.Password.RequireNonAlphanumeric = false;
+    })
+    .AddRoles<IdentityRole<int>>()
+    .AddEntityFrameworkStores<AppDbContext>()
+    .AddSignInManager();
+
+builder.Services.AddAuthentication(IdentityConstants.ApplicationScheme).AddIdentityCookies();
+
+builder.Services.ConfigureApplicationCookie(options =>
+{
+    options.Cookie.Name = "PerQytetin.Auth";
+    options.Cookie.HttpOnly = true;
+    options.Cookie.SameSite = SameSiteMode.Lax;
+    options.ExpireTimeSpan = TimeSpan.FromHours(8);
+    options.SlidingExpiration = true;
+
+    options.Events.OnRedirectToLogin = context =>
+    {
+        context.Response.StatusCode = StatusCodes.Status401Unauthorized;
+        return Task.CompletedTask;
+    };
+    options.Events.OnRedirectToAccessDenied = context =>
+    {
+        context.Response.StatusCode = StatusCodes.Status403Forbidden;
+        return Task.CompletedTask;
+    };
+});
+
+builder
+    .Services.AddAuthorizationBuilder()
+    .AddPolicy(AppPolicies.Citizen, policy => policy.RequireRole(AppRoles.Citizen))
+    .AddPolicy(AppPolicies.Staff, policy => policy.RequireRole(AppRoles.Staff))
+    .AddPolicy(AppPolicies.Admin, policy => policy.RequireRole(AppRoles.Admin));
+
+builder.Services.AddScoped<AuthService>();
 
 // Abonimet & Agregimi (Engagement)
 builder.Services.AddEngagementModule();
 
 var app = builder.Build();
+
+app.UseMiddleware<ExceptionHandlingMiddleware>();
 
 if (app.Environment.IsDevelopment())
 {
@@ -23,9 +78,30 @@ if (app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 
-app.UseMiddleware<ExceptionHandlingMiddleware>();
+app.UseAuthentication();
+app.UseAuthorization();
 
-// Abonimet & Agregimi – endpoint-et kërkojnë autentikimin (Identity, Dita 8).
+app.MapGroup("/api/auth").WithTags("Auth").MapAuthEndpoints();
+
+// Abonimet & Agregimi
 app.MapEngagementEndpoints();
+
+using (var scope = app.Services.CreateScope())
+{
+    var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole<int>>>();
+
+    await RoleSeeder.SeedAsync(roleManager);
+
+    if (app.Environment.IsDevelopment())
+    {
+        await DemoUserSeeder.SeedAsync(
+            scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>(),
+            app.Configuration,
+            scope
+                .ServiceProvider.GetRequiredService<ILoggerFactory>()
+                .CreateLogger("DemoUserSeeder")
+        );
+    }
+}
 
 app.Run();
