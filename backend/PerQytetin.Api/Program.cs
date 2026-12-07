@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using PerQytetin.Api.Business.Shared;
 using PerQytetin.Api.Data;
+using PerQytetin.Api.Data.Operations.Seeders;
 using PerQytetin.Api.Data.Shared;
 using PerQytetin.Api.Middleware;
 using PerQytetin.Api.Presentation.Engagement;
@@ -97,6 +98,7 @@ using (var scope = app.Services.CreateScope())
     var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole<int>>>();
 
     await RoleSeeder.SeedAsync(roleManager);
+    await DepartmentSeeder.SeedAsync(scope.ServiceProvider.GetRequiredService<AppDbContext>());
 
     if (app.Environment.IsDevelopment())
     {

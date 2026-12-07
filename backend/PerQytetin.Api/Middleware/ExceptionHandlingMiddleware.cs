@@ -25,7 +25,8 @@ public class ExceptionHandlingMiddleware
         }
         catch (Exception e)
         {
-            if (context.Response.HasStarted) throw;
+            if (context.Response.HasStarted)
+                throw;
 
             if (e is InvalidStatusTransitionException)
                 _logger.LogWarning("Invalid status transition: {Message}", e.Message);
@@ -41,6 +42,9 @@ public class ExceptionHandlingMiddleware
         var (statusCode, message) = ex switch
         {
             InvalidStatusTransitionException => (StatusCodes.Status409Conflict, ex.Message),
+            NotFoundException => (StatusCodes.Status404NotFound, ex.Message),
+            UnauthorizedException => (StatusCodes.Status403Forbidden, ex.Message),
+            BusinessRuleException => (StatusCodes.Status400BadRequest, ex.Message),
             _ => (StatusCodes.Status500InternalServerError, "An unexpected error occurred."),
         };
 
