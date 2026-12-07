@@ -111,11 +111,10 @@ using (var scope = app.Services.CreateScope())
     if (app.Environment.IsDevelopment())
     {
         await DemoUserSeeder.SeedAsync(
+            scope.ServiceProvider.GetRequiredService<AppDbContext>(),
             scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>(),
             app.Configuration,
-            scope
-                .ServiceProvider.GetRequiredService<ILoggerFactory>()
-                .CreateLogger("DemoUserSeeder")
+            scope.ServiceProvider.GetRequiredService<ILogger<Program>>()
         );
     }
 }
