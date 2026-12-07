@@ -1,11 +1,13 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using PerQytetin.Api.Business.Operations;
 using PerQytetin.Api.Business.Shared;
 using PerQytetin.Api.Data;
 using PerQytetin.Api.Data.Operations.Seeders;
 using PerQytetin.Api.Data.Shared;
 using PerQytetin.Api.Middleware;
 using PerQytetin.Api.Presentation.Engagement;
+using PerQytetin.Api.Presentation.Operations;
 using PerQytetin.Api.Presentation.Shared;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -67,6 +69,9 @@ builder.Services.AddScoped<AuthService>();
 builder.Services.AddScoped<UserRepository>();
 builder.Services.AddScoped<UserService>();
 
+// Shqyrtimi & Zgjidhja
+builder.Services.AddScoped<IDepartmentService, DepartmentService>();
+
 // Abonimet & Agregimi (Engagement)
 builder.Services.AddEngagementModule();
 
@@ -89,6 +94,9 @@ app.MapGroup("/api/users")
     .WithTags("Users")
     .RequireAuthorization(AppPolicies.Admin)
     .MapUserEndpoints();
+
+// Shqyrtimi & Zgjidhja
+app.MapGroup("/api/departments").WithTags("Departments").MapDepartmentEndpoints();
 
 // Abonimet & Agregimi
 app.MapEngagementEndpoints();
