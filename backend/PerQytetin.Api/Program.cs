@@ -1,5 +1,7 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using PerQytetin.Api.Business.Engagement.Contracts;
+using PerQytetin.Api.Business.Reporting;
 using PerQytetin.Api.Business.Shared;
 using PerQytetin.Api.Data;
 using PerQytetin.Api.Data.Shared;
@@ -68,6 +70,7 @@ builder.Services.AddScoped<UserService>();
 
 // Abonimet & Agregimi (Engagement)
 builder.Services.AddEngagementModule();
+builder.Services.AddScoped<IReportCatalog, ReportCatalog>();
 
 var app = builder.Build();
 
