@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using PerQytetin.Api.Business.Engagement.Contracts;
+using PerQytetin.Api.Business.Operations;
 using PerQytetin.Api.Business.Reporting;
 using PerQytetin.Api.Business.Shared;
 using PerQytetin.Api.Data;
@@ -72,6 +73,9 @@ builder.Services.AddScoped<UserService>();
 
 // Shqyrtimi & Zgjidhja
 builder.Services.AddScoped<IDepartmentService, DepartmentService>();
+builder.Services.AddScoped<IAssignmentService, AssignmentService>();
+
+builder.Services.AddScoped<StatusTransitionPolicy>();
 
 // Abonimet & Agregimi (Engagement)
 builder.Services.AddEngagementModule();
@@ -113,11 +117,20 @@ using (var scope = app.Services.CreateScope())
 
     if (app.Environment.IsDevelopment())
     {
+        await DemoCategorySeeder.SeedAsync(
+            scope.ServiceProvider.GetRequiredService<AppDbContext>()
+        );
+
         await DemoUserSeeder.SeedAsync(
             scope.ServiceProvider.GetRequiredService<AppDbContext>(),
             scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>(),
             app.Configuration,
             scope.ServiceProvider.GetRequiredService<ILogger<Program>>()
+        );
+
+        await DemoReportSeeder.SeedAsync(
+            scope.ServiceProvider.GetRequiredService<AppDbContext>(),
+            scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>()
         );
     }
 }
