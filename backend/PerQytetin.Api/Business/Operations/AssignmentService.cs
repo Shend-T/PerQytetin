@@ -94,27 +94,112 @@ public class AssignmentService : IAssignmentService
         return AssignmentMappings.ToAssignmentResponse(assignment);
     }
 
-    public Task<AssignmentResponse?> GetActiveAssignmentAsync(int reportId, CancellationToken ct)
-    {
-        throw new NotImplementedException();
-    }
-
-    public Task<IReadOnlyList<AssignmentResponse>> GetAssignmentHistoryAsync(
+    public async Task<AssignmentResponse?> GetActiveAssignmentAsync(
         int reportId,
         CancellationToken ct
     )
     {
-        throw new NotImplementedException();
+        var assignment = await _context
+            .Assignments.AsNoTracking()
+            .Include(a => a.Department)
+            .Include(a => a.AssignedToUser)
+            .FirstOrDefaultAsync(a => a.ReportId == reportId && a.IsActive, ct);
+
+        return assignment?.ToAssignmentResponse();
     }
 
-    public Task<AssignmentResponse> ReassignAsync(
+    public async Task<IReadOnlyList<AssignmentResponse>> GetAssignmentHistoryAsync(
+        int reportId,
+        CancellationToken ct
+    )
+    {
+        var assignments = await _context
+            .Assignments.AsNoTracking()
+            .Where(a => a.ReportId == reportId)
+            .Include(a => a.Department)
+            .Include(a => a.AssignedToUser)
+            .OrderByDescending(a => a.AssignedAt)
+            .ToListAsync(ct);
+
+        return assignments.Select(a => a.ToAssignmentResponse()).ToList();
+    }
+
+    public async Task<AssignmentResponse> ReassignAsync(
         int reportId,
         AssignmentRequest request,
         int assignedByUserId,
         CancellationToken ct
     )
     {
-        throw new NotImplementedException();
+        await using var transaction = await _context.Database.BeginTransactionAsync(ct);
+
+        var report =
+            await _context.Reports.FirstOrDefaultAsync(r => r.Id == reportId, ct)
+            ?? throw new NotFoundException("Raporti nuk u gjet.");
+
+        var currentAssignment =
+            await _context.Assignments.FirstOrDefaultAsync(
+                a => a.ReportId == reportId && a.IsActive,
+                ct
+            ) ?? throw new BusinessRuleException("Askujt nuk i eshte caktuar ky raport.");
+
+        if (request.DueAt.HasValue && request.DueAt.Value <= DateTime.UtcNow)
+            throw new BusinessRuleException("Due date duhet te jete ne te ardhmen .");
+
+        var department =
+            await _context.Departments.FirstOrDefaultAsync(d => d.Id == request.DepartmentId, ct)
+            ?? throw new NotFoundException("Departamenti nuk u gjet.");
+
+        var assignee =
+            await _context.Users.FirstOrDefaultAsync(u => u.Id == request.AssignedToUserId, ct)
+            ?? throw new NotFoundException("User-i i caktuar nuk u gjet");
+
+        var assigneeRoles = await _userManager.GetRolesAsync(assignee);
+
+        if (!assigneeRoles.Contains(AppRoles.Staff))
+            throw new BusinessRuleException("Vetem user-et staff mund t'ju caktohet nje raport.");
+
+        if (assignee.DepartmentId != request.DepartmentId)
+            throw new BusinessRuleException("User-i i caktuar duhet t'i perket atij departamenti.");
+
+        var actor =
+            await _userManager.FindByIdAsync(assignedByUserId.ToString())
+            ?? throw new NotFoundException("User-i i ri nuk u gjet.");
+
+        var actorRoles = await _userManager.GetRolesAsync(actor);
+
+        if (
+            !actorRoles.Contains(AppRoles.Admin)
+            && (
+                !actorRoles.Contains(AppRoles.Staff)
+                || actor.DepartmentId != currentAssignment.DepartmentId
+            )
+        )
+            throw new BusinessRuleException("Nuk jeni te autorizuar.");
+
+        if (actorRoles.Contains(AppRoles.Staff) && actor.DepartmentId != request.DepartmentId)
+            throw new BusinessRuleException(
+                "Stafi mund te caktoj raporte vetem per brenda departamentit te tyre"
+            );
+
+        currentAssignment.IsActive = false;
+
+        var newAssignment = new Assignment
+        {
+            ReportId = reportId,
+            DepartmentId = request.DepartmentId,
+            AssignedToUserId = request.AssignedToUserId,
+            AssignedAt = DateTime.UtcNow,
+            DueAt = request.DueAt,
+            IsActive = true,
+        };
+
+        _context.Assignments.Add(newAssignment);
+
+        await _context.SaveChangesAsync(ct);
+        await transaction.CommitAsync(ct);
+
+        return newAssignment.ToAssignmentResponse();
     }
 
     // Helper metod
