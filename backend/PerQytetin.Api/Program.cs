@@ -97,6 +97,7 @@ app.MapGroup("/api/users")
 
 // Shqyrtimi & Zgjidhja
 app.MapGroup("/api/departments").WithTags("Departments").MapDepartmentEndpoints();
+app.MapGroup("/api/assignments").WithTags("Assignments").MapAssignmentEndpoints();
 
 // Abonimet & Agregimi
 app.MapEngagementEndpoints();
