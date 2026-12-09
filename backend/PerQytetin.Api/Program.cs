@@ -4,9 +4,11 @@ using PerQytetin.Api.Business.Engagement.Contracts;
 using PerQytetin.Api.Business.Reporting;
 using PerQytetin.Api.Business.Shared;
 using PerQytetin.Api.Data;
+using PerQytetin.Api.Data.Reporting;
 using PerQytetin.Api.Data.Shared;
 using PerQytetin.Api.Middleware;
 using PerQytetin.Api.Presentation.Engagement;
+using PerQytetin.Api.Presentation.Reporting;
 using PerQytetin.Api.Presentation.Shared;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -71,6 +73,8 @@ builder.Services.AddScoped<UserService>();
 // Abonimet & Agregimi (Engagement)
 builder.Services.AddEngagementModule();
 builder.Services.AddScoped<IReportCatalog, ReportCatalog>();
+builder.Services.AddScoped<PhotoStorage>();
+builder.Services.AddScoped<ReportService>();
 
 var app = builder.Build();
 
@@ -83,6 +87,15 @@ if (app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 
+var webRoot = app.Environment.WebRootPath;
+if (string.IsNullOrWhiteSpace(webRoot))
+{
+    webRoot = Path.Combine(app.Environment.ContentRootPath, "wwwroot");
+}
+
+Directory.CreateDirectory(webRoot);
+app.UseStaticFiles();
+
 app.UseAuthentication();
 app.UseAuthorization();
 
@@ -94,6 +107,7 @@ app.MapGroup("/api/users")
 
 // Abonimet & Agregimi
 app.MapEngagementEndpoints();
+app.MapReportEndpoints();
 
 using (var scope = app.Services.CreateScope())
 {
