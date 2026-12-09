@@ -10,7 +10,6 @@ namespace PerQytetin.Tests.Engagement;
 
 public class NotificationServiceTests
 {
-    // Skenari C2 (SAD 6.2): 3 abonentë, njëri është autori → saktësisht 2 njoftime.
     [Fact]
     public async Task NotifySubscribers_CreatesExactlyOnePerSubscriber_ExceptAuthor()
     {
@@ -25,7 +24,7 @@ public class NotificationServiceTests
         var created = await new NotificationService(db).NotifySubscribersAsync(
             TestEvents.StatusChanged(reportId: 1, authorId: 99)
         );
-        await db.SaveChangesAsync(); // publikuesi ruan
+        await db.SaveChangesAsync();
 
         var notifications = await db.Notifications.ToListAsync();
         Assert.Equal(2, created);
@@ -59,7 +58,6 @@ public class NotificationServiceTests
 
         await new NotificationService(db).NotifySubscribersAsync(TestEvents.StatusChanged(1, authorId: 99));
 
-        // Para SaveChanges të publikuesit: asgjë në bazë (i njëjti transaksion me statusin).
         await using (var before = TestDb.Create(dbName))
         {
             Assert.Equal(0, await before.Notifications.CountAsync());
@@ -89,7 +87,6 @@ public class NotificationServiceTests
         Assert.Contains("Ekipi del nesër.", message);
     }
 
-    // ENG-10: njoftimi i tjetërkujt → false dhe nuk ndryshon.
     [Fact]
     public async Task MarkRead_OtherUsersNotification_ReturnsFalse_AndChangesNothing()
     {
@@ -118,7 +115,6 @@ public class NotificationServiceTests
         Assert.Equal(0, await service.GetUnreadCountAsync(10));
     }
 
-    // ENG-09: vetëm njoftimet e përdoruesit.
     [Fact]
     public async Task MarkAllRead_OnlyAffectsOwnNotifications()
     {
@@ -163,7 +159,6 @@ public class NotificationServiceTests
         Assert.DoesNotContain(page1.Items.Concat(page2.Items), n => n.Message == "tjetër");
     }
 
-    // Observer nga fillimi në fund: dispatcher → ReportStatusChangedHandler → NotificationService.
     [Fact]
     public async Task Dispatcher_ReportStatusChanged_ReachesHandler_AndCreatesNotifications()
     {

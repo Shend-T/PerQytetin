@@ -2,11 +2,7 @@ using PerQytetin.Api.Data.Shared;
 
 namespace PerQytetin.Api.Business.Engagement.Contracts;
 
-// Implementime të përkohshme, që aplikacioni të niset edhe para se modulet tjera t'i
-// implementojnë ndërfaqet. Regjistrohen me TryAddScoped, prandaj zëvendësohen automatikisht
-// sapo Raportimi ose Shqyrtimi regjistrojnë implementimin e tyre.
-// Deri atëherë: POST /api/reports/{id}/subscription dhe GET /api/dashboard kthejnë 500.
-
+// Të përkohshme: hedhin gabim deri sa Raportimi dhe Shqyrtimi të regjistrojnë implementimet e tyre.
 public sealed class PendingReportCatalog : IReportCatalog
 {
     private const string Message =

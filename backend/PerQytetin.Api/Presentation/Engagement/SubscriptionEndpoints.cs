@@ -9,9 +9,9 @@ public static class SubscriptionEndpoints
     {
         var group = app.MapGroup("/api").RequireAuthorization().WithTags("Abonimet");
 
-        group.MapPost("/reports/{reportId:int}/subscription", SubscribeAsync); // ENG-02
-        group.MapDelete("/reports/{reportId:int}/subscription", UnsubscribeAsync); // ENG-03
-        group.MapGet("/subscriptions", GetMySubscriptionsAsync); // ENG-04
+        group.MapPost("/reports/{reportId:int}/subscription", SubscribeAsync);
+        group.MapDelete("/reports/{reportId:int}/subscription", UnsubscribeAsync);
+        group.MapGet("/subscriptions", GetMySubscriptionsAsync);
 
         return app;
     }

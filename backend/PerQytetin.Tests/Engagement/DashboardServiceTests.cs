@@ -6,7 +6,6 @@ namespace PerQytetin.Tests.Engagement;
 
 public class DashboardServiceTests
 {
-    // ENG-11: çdo status shfaqet, edhe me 0.
     [Fact]
     public async Task Build_IncludesEveryStatus_WithZeroForMissing()
     {
@@ -21,7 +20,6 @@ public class DashboardServiceTests
         Assert.Equal(0, dashboard.CountsByStatus[ReportStatus.InProgress]);
     }
 
-    // ENG-12: kategoritë nga më e madhja.
     [Fact]
     public async Task Build_SortsCategoriesByCountDescending()
     {
@@ -34,7 +32,6 @@ public class DashboardServiceTests
         Assert.Equal("Rrugët", dashboard.CountsByCategory[0].CategoryName);
     }
 
-    // ENG-13: pa raporte të zgjidhura → null (UI shfaq "Ende nuk ka raporte të zgjidhura").
     [Fact]
     public async Task Build_NoResolvedReports_AverageIsNull()
     {

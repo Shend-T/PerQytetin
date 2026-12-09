@@ -1,9 +1,5 @@
 namespace PerQytetin.Api.Business.Engagement;
 
-/// <summary>
-/// Ndërfaqja e ofruar e modulit Abonimet & Agregimi (paterni Facade). SAD 5.3.5.
-/// Endpoint-et thërrasin vetëm këtë ndërfaqe, kurrë shërbimet e brendshme.
-/// </summary>
 public interface IEngagementFacade
 {
     Task<bool> SubscribeAsync(int userId, int reportId, CancellationToken ct = default);

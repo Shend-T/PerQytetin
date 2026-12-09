@@ -7,7 +7,6 @@ public static class DashboardEndpoints
 {
     public static IEndpointRouteBuilder MapDashboardEndpoints(this IEndpointRouteBuilder app)
     {
-        // ENG-11..13; ENG-14: vetëm Staff dhe Admin (Citizen → 403, anonim → 401).
         app.MapGet("/api/dashboard", GetDashboardAsync)
             .RequireAuthorization(policy => policy.RequireRole(AppRoles.Staff, AppRoles.Admin))
             .WithTags("Paneli");
