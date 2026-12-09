@@ -1,5 +1,5 @@
 using PerQytetin.Api.Data.Operations;
-using PerQytetin.Api.DTOs;
+using PerQytetin.Api.DTOs.Operations;
 
 namespace PerQytetin.Api.Mappings.Operations;
 

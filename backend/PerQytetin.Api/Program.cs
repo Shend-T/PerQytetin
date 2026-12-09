@@ -65,17 +65,24 @@ builder
     .Services.AddAuthorizationBuilder()
     .AddPolicy(AppPolicies.Citizen, policy => policy.RequireRole(AppRoles.Citizen))
     .AddPolicy(AppPolicies.Staff, policy => policy.RequireRole(AppRoles.Staff))
-    .AddPolicy(AppPolicies.Admin, policy => policy.RequireRole(AppRoles.Admin));
+    .AddPolicy(AppPolicies.Admin, policy => policy.RequireRole(AppRoles.Admin))
+    .AddPolicy(
+        AppPolicies.StaffOrAdmin,
+        policy => policy.RequireRole(AppRoles.Staff, AppRoles.Admin)
+    );
 
 builder.Services.AddScoped<AuthService>();
 builder.Services.AddScoped<UserRepository>();
 builder.Services.AddScoped<UserService>();
 
 // Shqyrtimi & Zgjidhja
+builder.Services.AddScoped<IOperationsFacade, OperationsFacade>();
+
 builder.Services.AddScoped<IDepartmentService, DepartmentService>();
 builder.Services.AddScoped<IAssignmentService, AssignmentService>();
 
 builder.Services.AddScoped<StatusTransitionPolicy>();
+builder.Services.AddScoped<StatusChangeService>();
 
 // Abonimet & Agregimi (Engagement)
 builder.Services.AddEngagementModule();

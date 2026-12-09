@@ -1,4 +1,4 @@
-namespace PerQytetin.Api.DTOs;
+namespace PerQytetin.Api.DTOs.Operations;
 
 public record AssignmentResponse(
     int Id,

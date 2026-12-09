@@ -3,7 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using PerQytetin.Api.Data;
 using PerQytetin.Api.Data.Operations;
 using PerQytetin.Api.Data.Shared;
-using PerQytetin.Api.DTOs;
+using PerQytetin.Api.DTOs.Operations;
 using PerQytetin.Api.Exceptions;
 using PerQytetin.Api.Mappings.Operations;
 
@@ -13,17 +13,17 @@ public class AssignmentService : IAssignmentService
 {
     private readonly AppDbContext _context;
     private readonly UserManager<ApplicationUser> _userManager;
-    private readonly StatusTransitionPolicy _statusPolicy;
+    private readonly StatusChangeService _statusChanges;
 
     public AssignmentService(
         AppDbContext context,
         UserManager<ApplicationUser> userManager,
-        StatusTransitionPolicy statusPolicy
+        StatusChangeService statusPolicy
     )
     {
         _context = context;
         _userManager = userManager;
-        _statusPolicy = statusPolicy;
+        _statusChanges = statusPolicy;
     }
 
     public async Task<AssignmentResponse> AssignAsync(
@@ -32,25 +32,18 @@ public class AssignmentService : IAssignmentService
         CancellationToken ct
     )
     {
-        await using var transaction = await _context.Database.BeginTransactionAsync(ct);
-
         var report = await _context.Reports.FirstOrDefaultAsync(r => r.Id == request.ReportId, ct);
 
         if (report is null)
-            throw new NotFoundException("Report not found.");
-
-        if (report.Status != ReportStatus.InReview)
-            throw new InvalidOperationException(
-                "Only reports currently under review can be assigned."
-            );
+            throw new NotFoundException("Raporti nuk u gjet.");
 
         var hasActiveAssignment = await _context.Assignments.AnyAsync(
-            a => a.ReportId == request.ReportId && a.IsActive,
+            a => a.ReportId == report.Id && a.IsActive,
             ct
         );
 
         if (hasActiveAssignment)
-            throw new InvalidOperationException("This report already has an active assignment.");
+            throw new BusinessRuleException("Ky raport vetem se eshte caktuar.");
 
         var (department, assignedUser) = await ValidateAssignmentAsync(
             request,
@@ -58,7 +51,13 @@ public class AssignmentService : IAssignmentService
             ct
         );
 
-        _statusPolicy.EnsureCanTransition(report.Status, ReportStatus.Assigned);
+        await _statusChanges.ApplyAsync(
+            report,
+            ReportStatus.Assigned,
+            assignedByUserId,
+            "Raporti u caktua.",
+            ct
+        );
 
         var assignment = new Assignment
         {
@@ -68,28 +67,13 @@ public class AssignmentService : IAssignmentService
             AssignedAt = DateTime.UtcNow,
             DueAt = request.DueAt,
             IsActive = true,
-            Report = report,
             Department = department,
             AssignedToUser = assignedUser,
         };
 
-        report.Status = ReportStatus.Assigned;
-
-        var statusChange = new StatusChange
-        {
-            ReportId = report.Id,
-            ChangedByUserId = assignedByUserId,
-            FromStatus = ReportStatus.InReview,
-            ToStatus = ReportStatus.Assigned,
-            Note = "Report assigned.",
-            ChangedAt = DateTime.UtcNow,
-        };
-
         _context.Assignments.Add(assignment);
-        _context.StatusChanges.Add(statusChange);
 
         await _context.SaveChangesAsync(ct);
-        await transaction.CommitAsync(ct);
 
         return AssignmentMappings.ToAssignmentResponse(assignment);
     }
@@ -131,75 +115,56 @@ public class AssignmentService : IAssignmentService
         CancellationToken ct
     )
     {
-        await using var transaction = await _context.Database.BeginTransactionAsync(ct);
-
         var report =
             await _context.Reports.FirstOrDefaultAsync(r => r.Id == reportId, ct)
             ?? throw new NotFoundException("Raporti nuk u gjet.");
+
+        if (report.Status is not (ReportStatus.Assigned or ReportStatus.InProgress))
+            throw new BusinessRuleException(
+                "Vetem raportet e caktuara ose ne progres mund te ricaktohen."
+            );
 
         var currentAssignment =
             await _context.Assignments.FirstOrDefaultAsync(
                 a => a.ReportId == reportId && a.IsActive,
                 ct
-            ) ?? throw new BusinessRuleException("Askujt nuk i eshte caktuar ky raport.");
+            ) ?? throw new BusinessRuleException("Ky raport nuk ka caktim aktiv.");
 
-        if (request.DueAt.HasValue && request.DueAt.Value <= DateTime.UtcNow)
-            throw new BusinessRuleException("Due date duhet te jete ne te ardhmen .");
+        var (department, assignee) = await ValidateAssignmentAsync(request, assignedByUserId, ct);
 
-        var department =
-            await _context.Departments.FirstOrDefaultAsync(d => d.Id == request.DepartmentId, ct)
-            ?? throw new NotFoundException("Departamenti nuk u gjet.");
+        if (department.Id != currentAssignment.DepartmentId)
+        {
+            var actor = await _userManager.FindByIdAsync(assignedByUserId.ToString());
 
-        var assignee =
-            await _context.Users.FirstOrDefaultAsync(u => u.Id == request.AssignedToUserId, ct)
-            ?? throw new NotFoundException("User-i i caktuar nuk u gjet");
+            if (actor is null || !await _userManager.IsInRoleAsync(actor, AppRoles.Admin))
+                throw new UnauthorizedException(
+                    "Vetem admini mund ta kaloje raportin ne departament tjeter."
+                );
+        }
 
-        var assigneeRoles = await _userManager.GetRolesAsync(assignee);
-
-        if (!assigneeRoles.Contains(AppRoles.Staff))
-            throw new BusinessRuleException("Vetem user-et staff mund t'ju caktohet nje raport.");
-
-        if (assignee.DepartmentId != request.DepartmentId)
-            throw new BusinessRuleException("User-i i caktuar duhet t'i perket atij departamenti.");
-
-        var actor =
-            await _userManager.FindByIdAsync(assignedByUserId.ToString())
-            ?? throw new NotFoundException("User-i i ri nuk u gjet.");
-
-        var actorRoles = await _userManager.GetRolesAsync(actor);
-
-        if (
-            !actorRoles.Contains(AppRoles.Admin)
-            && (
-                !actorRoles.Contains(AppRoles.Staff)
-                || actor.DepartmentId != currentAssignment.DepartmentId
-            )
-        )
-            throw new BusinessRuleException("Nuk jeni te autorizuar.");
-
-        if (actorRoles.Contains(AppRoles.Staff) && actor.DepartmentId != request.DepartmentId)
-            throw new BusinessRuleException(
-                "Stafi mund te caktoj raporte vetem per brenda departamentit te tyre"
-            );
+        await using var transaction = await _context.Database.BeginTransactionAsync(ct);
 
         currentAssignment.IsActive = false;
+        await _context.SaveChangesAsync(ct);
 
         var newAssignment = new Assignment
         {
             ReportId = reportId,
-            DepartmentId = request.DepartmentId,
-            AssignedToUserId = request.AssignedToUserId,
+            DepartmentId = department.Id,
+            AssignedToUserId = assignee.Id,
             AssignedAt = DateTime.UtcNow,
             DueAt = request.DueAt,
             IsActive = true,
+            Department = department,
+            AssignedToUser = assignee,
         };
 
         _context.Assignments.Add(newAssignment);
-
         await _context.SaveChangesAsync(ct);
+
         await transaction.CommitAsync(ct);
 
-        return newAssignment.ToAssignmentResponse();
+        return AssignmentMappings.ToAssignmentResponse(newAssignment);
     }
 
     // Helper metod

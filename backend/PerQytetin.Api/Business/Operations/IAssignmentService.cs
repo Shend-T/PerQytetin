@@ -1,4 +1,4 @@
-using PerQytetin.Api.DTOs;
+using PerQytetin.Api.DTOs.Operations;
 
 namespace PerQytetin.Api.Business.Operations;
 
