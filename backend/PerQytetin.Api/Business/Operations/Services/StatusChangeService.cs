@@ -1,10 +1,11 @@
+using PerQytetin.Api.Business.Operations.Policies;
 using PerQytetin.Api.Business.Shared.Events;
 using PerQytetin.Api.Data;
 using PerQytetin.Api.Data.Operations;
 using PerQytetin.Api.Data.Reporting;
 using PerQytetin.Api.Data.Shared;
 
-namespace PerQytetin.Api.Business.Operations;
+namespace PerQytetin.Api.Business.Operations.Services;
 
 public class StatusChangeService
 {

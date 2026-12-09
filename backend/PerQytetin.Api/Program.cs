@@ -2,6 +2,8 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using PerQytetin.Api.Business.Engagement.Contracts;
 using PerQytetin.Api.Business.Operations;
+using PerQytetin.Api.Business.Operations.Policies;
+using PerQytetin.Api.Business.Operations.Services;
 using PerQytetin.Api.Business.Reporting;
 using PerQytetin.Api.Business.Shared;
 using PerQytetin.Api.Data;
@@ -81,6 +83,7 @@ builder.Services.AddScoped<IOperationsFacade, OperationsFacade>();
 builder.Services.AddScoped<IDepartmentService, DepartmentService>();
 builder.Services.AddScoped<IAssignmentService, AssignmentService>();
 
+builder.Services.AddScoped<StatusService>();
 builder.Services.AddScoped<StatusTransitionPolicy>();
 builder.Services.AddScoped<StatusChangeService>();
 

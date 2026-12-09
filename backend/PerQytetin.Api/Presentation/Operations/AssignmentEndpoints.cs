@@ -1,6 +1,5 @@
 using System.Security.Claims;
 using PerQytetin.Api.Business.Operations;
-using PerQytetin.Api.Data.Shared;
 using PerQytetin.Api.DTOs.Operations;
 using PerQytetin.Api.Presentation.Shared;
 

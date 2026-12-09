@@ -5,7 +5,7 @@ using PerQytetin.Api.DTOs.Operations;
 using PerQytetin.Api.Exceptions;
 using PerQytetin.Api.Mappings.Operations;
 
-namespace PerQytetin.Api.Business.Operations;
+namespace PerQytetin.Api.Business.Operations.Services;
 
 public class DepartmentService : IDepartmentService
 {

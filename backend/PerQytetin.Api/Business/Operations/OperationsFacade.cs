@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using PerQytetin.Api.Business.Operations.Services;
 using PerQytetin.Api.Data;
 using PerQytetin.Api.Data.Shared;
 using PerQytetin.Api.DTOs.Operations;
@@ -9,19 +10,13 @@ namespace PerQytetin.Api.Business.Operations;
 
 public class OperationsFacade : IOperationsFacade
 {
-    private readonly AppDbContext _db;
-    private readonly StatusChangeService _statusChanges;
     private readonly IAssignmentService _assignments;
+    private readonly StatusService _statuses;
 
-    public OperationsFacade(
-        AppDbContext db,
-        StatusChangeService statusChanges,
-        IAssignmentService assignments
-    )
+    public OperationsFacade(IAssignmentService assignments, StatusService statuses)
     {
-        _db = db;
-        _statusChanges = statusChanges;
         _assignments = assignments;
+        _statuses = statuses;
     }
 
     public Task<AssignmentResponse> AssignAsync(
@@ -33,47 +28,14 @@ public class OperationsFacade : IOperationsFacade
         return _assignments.AssignAsync(request, assignedByUserId, ct);
     }
 
-    public async Task<StatusChangeResponse> ChangeStatusAsync(
+    public Task<StatusChangeResponse> ChangeStatusAsync(
         int reportId,
         StatusChangeRequest request,
         int changedByUserId,
         CancellationToken ct
     )
     {
-        if (request.Status == ReportStatus.Assigned)
-            throw new BusinessRuleException(
-                "Statusi 'Assigned' vendoset vetëm përmes caktimit të raportit."
-            );
-
-        var note = string.IsNullOrWhiteSpace(request.Note) ? null : request.Note.Trim();
-        if (note is { Length: > 200 })
-            throw new BusinessRuleException("Shenimi nuk mund t'ket me shume se 200 karaktere.");
-
-        var report =
-            await _db.Reports.FirstOrDefaultAsync(r => r.Id == reportId, ct)
-            ?? throw new NotFoundException("Raporti nuk u gjet.");
-
-        var change = await _statusChanges.ApplyAsync(
-            report,
-            request.Status,
-            changedByUserId,
-            note,
-            ct
-        );
-
-        if (request.Status == ReportStatus.Rejected)
-        {
-            var active = await _db
-                .Assignments.Where(a => a.ReportId == report.Id && a.IsActive)
-                .ToListAsync(ct);
-
-            foreach (var assignment in active)
-                assignment.IsActive = false;
-        }
-
-        await _db.SaveChangesAsync(ct);
-
-        return change.ToStatusChangeResponse();
+        return _statuses.ChangeStatusAsync(reportId, request, changedByUserId, ct);
     }
 
     public Task<AssignmentResponse?> GetActiveAssignmentAsync(int reportId, CancellationToken ct)

@@ -1,6 +1,6 @@
 using PerQytetin.Api.DTOs.Operations;
 
-namespace PerQytetin.Api.Business.Operations;
+namespace PerQytetin.Api.Business.Operations.Services;
 
 public interface IAssignmentService
 {
