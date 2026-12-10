@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.FileProviders;
 using PerQytetin.Api.Business.Engagement.Contracts;
 using PerQytetin.Api.Business.Reporting;
 using PerQytetin.Api.Business.Shared;
@@ -78,6 +79,7 @@ builder.Services.AddScoped<IReportCatalog>(provider => provider.GetRequiredServi
 builder.Services.AddScoped<PhotoStorage>();
 builder.Services.AddScoped<ReportService>();
 builder.Services.AddScoped<CategoryService>();
+builder.Services.AddScoped<ReportPhotoService>();
 
 var app = builder.Build();
 
@@ -97,7 +99,10 @@ if (string.IsNullOrWhiteSpace(webRoot))
 }
 
 Directory.CreateDirectory(webRoot);
-app.UseStaticFiles();
+app.UseStaticFiles(new StaticFileOptions
+{
+    FileProvider = new PhysicalFileProvider(webRoot),
+});
 
 app.UseAuthentication();
 app.UseAuthorization();
@@ -112,6 +117,7 @@ app.MapGroup("/api/users")
 app.MapEngagementEndpoints();
 app.MapReportEndpoints();
 app.MapCategoryEndpoints();
+app.MapReportPhotoEndpoints();
 
 using (var scope = app.Services.CreateScope())
 {
