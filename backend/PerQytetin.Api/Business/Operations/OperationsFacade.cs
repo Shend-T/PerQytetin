@@ -12,17 +12,20 @@ public class OperationsFacade : IOperationsFacade
 {
     private readonly IAssignmentService _assignments;
     private readonly IDepartmentService _departments;
+    private readonly IWorkNoteService _workNotes;
     private readonly StatusService _statuses;
 
     public OperationsFacade(
         IDepartmentService departments,
         IAssignmentService assignments,
+        IWorkNoteService workNotes,
         StatusService statuses
     )
     {
         _assignments = assignments;
         _statuses = statuses;
         _departments = departments;
+        _workNotes = workNotes;
     }
 
     // Department
@@ -88,4 +91,17 @@ public class OperationsFacade : IOperationsFacade
     {
         return _assignments.ReassignAsync(reportId, request, assignedByUserId, ct);
     }
+
+    // Work Note
+    public Task<WorkNoteResponse> AddWorkNoteAsync(
+        int reportId,
+        WorkNoteRequest request,
+        int authorId,
+        CancellationToken ct
+    ) => _workNotes.CreateAsync(reportId, request, authorId, ct);
+
+    public Task<IReadOnlyList<WorkNoteResponse>> GetWorkNotesAsync(
+        int reportId,
+        CancellationToken ct
+    ) => _workNotes.GetByReportAsync(reportId, ct);
 }

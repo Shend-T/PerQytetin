@@ -5,6 +5,7 @@ namespace PerQytetin.Api.Business.Operations;
 
 public interface IOperationsFacade
 {
+    // Status
     Task<StatusChangeResponse> ChangeStatusAsync(
         int reportId,
         StatusChangeRequest request,
@@ -42,4 +43,14 @@ public interface IOperationsFacade
         int reportId,
         CancellationToken ct
     );
+
+    // WorkNote
+    Task<WorkNoteResponse> AddWorkNoteAsync(
+        int reportId,
+        WorkNoteRequest request,
+        int authorId,
+        CancellationToken ct
+    );
+
+    Task<IReadOnlyList<WorkNoteResponse>> GetWorkNotesAsync(int reportId, CancellationToken ct);
 }

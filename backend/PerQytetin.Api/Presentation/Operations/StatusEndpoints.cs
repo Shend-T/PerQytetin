@@ -6,9 +6,9 @@ using PerQytetin.Api.Presentation.Shared;
 
 namespace PerQytetin.Api.Presentation.Operations;
 
-public static class OperationsEndpoints
+public static class StatusEndpoints
 {
-    public static RouteGroupBuilder MapOperationsEndpoints(this RouteGroupBuilder group)
+    public static RouteGroupBuilder MapStatusEndpoints(this RouteGroupBuilder group)
     {
         group
             .MapPatch("/reports/{reportId:int}/status", ChangeStatusAsync)

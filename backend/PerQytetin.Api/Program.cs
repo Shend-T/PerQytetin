@@ -84,6 +84,7 @@ builder.Services.AddScoped<IOperationsMetrics, OperationsMetrics>();
 
 builder.Services.AddScoped<IDepartmentService, DepartmentService>();
 builder.Services.AddScoped<IAssignmentService, AssignmentService>();
+builder.Services.AddScoped<IWorkNoteService, WorkNoteService>();
 
 builder.Services.AddScoped<StatusService>();
 builder.Services.AddScoped<StatusTransitionPolicy>();
@@ -116,8 +117,7 @@ app.MapGroup("/api/users")
 // Shqyrtimi & Zgjidhja
 app.MapGroup("/api/departments").WithTags("Departments").MapDepartmentEndpoints();
 app.MapGroup("/api/assignments").WithTags("Assignments").MapAssignmentEndpoints();
-
-app.MapGroup("/api/operations").WithTags("Operations").MapOperationsEndpoints();
+app.MapGroup("/api/status").WithTags("Status").MapStatusEndpoints();
 
 // Abonimet & Agregimi
 app.MapEngagementEndpoints();
@@ -143,6 +143,11 @@ using (var scope = app.Services.CreateScope())
         );
 
         await DemoReportSeeder.SeedAsync(
+            scope.ServiceProvider.GetRequiredService<AppDbContext>(),
+            scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>()
+        );
+
+        await WorkNoteSeeder.SeedAsync(
             scope.ServiceProvider.GetRequiredService<AppDbContext>(),
             scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>()
         );
