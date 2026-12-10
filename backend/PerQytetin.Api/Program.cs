@@ -80,6 +80,8 @@ builder.Services.AddScoped<UserService>();
 // Shqyrtimi & Zgjidhja
 builder.Services.AddScoped<IOperationsFacade, OperationsFacade>();
 
+builder.Services.AddScoped<IOperationsMetrics, OperationsMetrics>();
+
 builder.Services.AddScoped<IDepartmentService, DepartmentService>();
 builder.Services.AddScoped<IAssignmentService, AssignmentService>();
 
