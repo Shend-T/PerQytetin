@@ -31,4 +31,11 @@ jobs:
         run: dotnet build PerQytetin.slnx --no-restore --configuration Release
 
       - name: Test
-        run: dotnet test PerQytetin.slnx --no-build --configuration Release
+        run: dotnet test PerQytetin.slnx --no-build --configuration Release --logger trx --results-directory TestResults
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results
+          path: TestResults/*.trx
