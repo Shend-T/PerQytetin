@@ -1,4 +1,5 @@
 using PerQytetin.Api.Business.Operations;
+using PerQytetin.Api.Business.Operations.Policies;
 using PerQytetin.Api.Data.Shared;
 using PerQytetin.Api.Exceptions;
 
@@ -72,8 +73,9 @@ public class StatusTransitionPolicyTests
     [MemberData(nameof(IllegalPairs))]
     public void EnsureCanTransition_IllegalTransition_Throws(ReportStatus from, ReportStatus to)
     {
-        Assert.Throws<InvalidStatusTransitionException>(
-            () => _policy.EnsureCanTransition(from, to));
+        Assert.Throws<InvalidStatusTransitionException>(() =>
+            _policy.EnsureCanTransition(from, to)
+        );
     }
 
     [Theory]
@@ -102,9 +104,7 @@ public class StatusTransitionPolicyTests
     [Fact]
     public void EveryStatus_IsCoveredByTheDocumentedTable()
     {
-        var statusesInTable = LegalTransitions
-            .SelectMany(t => new[] { t.From, t.To })
-            .Distinct();
+        var statusesInTable = LegalTransitions.SelectMany(t => new[] { t.From, t.To }).Distinct();
 
         foreach (var status in Enum.GetValues<ReportStatus>())
         {

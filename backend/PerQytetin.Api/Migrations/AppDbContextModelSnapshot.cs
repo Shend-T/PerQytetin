@@ -363,6 +363,35 @@ namespace PerQytetin.Api.Migrations
                     b.ToTable("work_notes", (string)null);
                 });
 
+            modelBuilder.Entity("PerQytetin.Api.Data.Reporting.Category", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Name")
+                        .IsUnique();
+
+                    b.ToTable("categories", (string)null);
+                });
+
             modelBuilder.Entity("PerQytetin.Api.Data.Reporting.Report", b =>
                 {
                     b.Property<int>("Id")
@@ -371,17 +400,83 @@ namespace PerQytetin.Api.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
-                    b.Property<int?>("ApplicationUserId")
+                    b.Property<int>("CategoryId")
                         .HasColumnType("integer");
+
+                    b.Property<int>("CitizenId")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(4000)
+                        .HasColumnType("character varying(4000)");
+
+                    b.Property<decimal>("Latitude")
+                        .HasColumnType("numeric");
+
+                    b.Property<decimal>("Longitude")
+                        .HasColumnType("numeric");
+
+                    b.Property<string>("ReferenceCode")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
 
                     b.Property<int>("Status")
                         .HasColumnType("integer");
 
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
                     b.HasKey("Id");
 
-                    b.HasIndex("ApplicationUserId");
+                    b.HasIndex("CitizenId");
+
+                    b.HasIndex("CreatedAt");
+
+                    b.HasIndex("ReferenceCode")
+                        .IsUnique();
+
+                    b.HasIndex("CategoryId", "Status");
 
                     b.ToTable("reports", (string)null);
+                });
+
+            modelBuilder.Entity("PerQytetin.Api.Data.Reporting.ReportPhoto", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("ContentType")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<string>("FileUrl")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<int>("ReportId")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("UploadedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ReportId")
+                        .IsUnique();
+
+                    b.ToTable("report_photos", (string)null);
                 });
 
             modelBuilder.Entity("PerQytetin.Api.Data.Shared.ApplicationUser", b =>
@@ -398,6 +493,9 @@ namespace PerQytetin.Api.Migrations
                     b.Property<string>("ConcurrencyStamp")
                         .IsConcurrencyToken()
                         .HasColumnType("text");
+
+                    b.Property<int?>("DepartmentId")
+                        .HasColumnType("integer");
 
                     b.Property<string>("Email")
                         .HasMaxLength(256)
@@ -444,6 +542,8 @@ namespace PerQytetin.Api.Migrations
                         .HasColumnType("character varying(256)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("DepartmentId");
 
                     b.HasIndex("NormalizedEmail")
                         .HasDatabaseName("EmailIndex");
@@ -611,14 +711,57 @@ namespace PerQytetin.Api.Migrations
 
             modelBuilder.Entity("PerQytetin.Api.Data.Reporting.Report", b =>
                 {
-                    b.HasOne("PerQytetin.Api.Data.Shared.ApplicationUser", null)
+                    b.HasOne("PerQytetin.Api.Data.Reporting.Category", "Category")
                         .WithMany("Reports")
-                        .HasForeignKey("ApplicationUserId");
+                        .HasForeignKey("CategoryId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("PerQytetin.Api.Data.Shared.ApplicationUser", "Citizen")
+                        .WithMany("Reports")
+                        .HasForeignKey("CitizenId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Category");
+
+                    b.Navigation("Citizen");
+                });
+
+            modelBuilder.Entity("PerQytetin.Api.Data.Reporting.ReportPhoto", b =>
+                {
+                    b.HasOne("PerQytetin.Api.Data.Reporting.Report", "Report")
+                        .WithOne("Photo")
+                        .HasForeignKey("PerQytetin.Api.Data.Reporting.ReportPhoto", "ReportId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Report");
+                });
+
+            modelBuilder.Entity("PerQytetin.Api.Data.Shared.ApplicationUser", b =>
+                {
+                    b.HasOne("PerQytetin.Api.Data.Operations.Department", "Department")
+                        .WithMany()
+                        .HasForeignKey("DepartmentId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.Navigation("Department");
                 });
 
             modelBuilder.Entity("PerQytetin.Api.Data.Operations.Department", b =>
                 {
                     b.Navigation("Assignments");
+                });
+
+            modelBuilder.Entity("PerQytetin.Api.Data.Reporting.Category", b =>
+                {
+                    b.Navigation("Reports");
+                });
+
+            modelBuilder.Entity("PerQytetin.Api.Data.Reporting.Report", b =>
+                {
+                    b.Navigation("Photo");
                 });
 
             modelBuilder.Entity("PerQytetin.Api.Data.Shared.ApplicationUser", b =>
