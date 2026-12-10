@@ -11,14 +11,42 @@ namespace PerQytetin.Api.Business.Operations;
 public class OperationsFacade : IOperationsFacade
 {
     private readonly IAssignmentService _assignments;
+    private readonly IDepartmentService _departments;
     private readonly StatusService _statuses;
 
-    public OperationsFacade(IAssignmentService assignments, StatusService statuses)
+    public OperationsFacade(
+        IDepartmentService departments,
+        IAssignmentService assignments,
+        StatusService statuses
+    )
     {
         _assignments = assignments;
         _statuses = statuses;
+        _departments = departments;
     }
 
+    // Department
+    public async Task<IReadOnlyList<DepartmentResponse>> GetAllDepartmentsAsync(
+        CancellationToken ct
+    )
+    {
+        return await _departments.GetAllAsync(ct);
+    }
+
+    public async Task<DepartmentResponse?> GetDepartmentByIdAsync(int id, CancellationToken ct)
+    {
+        return await _departments.GetByIdAsync(id, ct);
+    }
+
+    public async Task<DepartmentResponse> CreateDepartmentAsync(
+        CreateDepartmentRequest request,
+        CancellationToken ct
+    )
+    {
+        return await _departments.CreateAsync(request, ct);
+    }
+
+    // Assignment
     public Task<AssignmentResponse> AssignAsync(
         AssignmentRequest request,
         int assignedByUserId,

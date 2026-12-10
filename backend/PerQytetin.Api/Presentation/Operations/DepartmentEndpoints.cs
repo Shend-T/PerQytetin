@@ -18,33 +18,30 @@ public static class DepartmentEndpoints
         return group;
     }
 
-    private static async Task<IResult> GetAllAsync(
-        IDepartmentService departmentService,
-        CancellationToken ct
-    )
+    private static async Task<IResult> GetAllAsync(IOperationsFacade facade, CancellationToken ct)
     {
-        var departments = await departmentService.GetAllAsync(ct);
+        var departments = await facade.GetAllDepartmentsAsync(ct);
         return Results.Ok(departments);
     }
 
     private static async Task<IResult> GetByIdAsync(
         int id,
-        IDepartmentService departmentService,
+        IOperationsFacade facade,
         CancellationToken ct
     )
     {
-        var department = await departmentService.GetByIdAsync(id, ct);
+        var department = await facade.GetDepartmentByIdAsync(id, ct);
 
         return department is null ? Results.NotFound() : Results.Ok(department);
     }
 
     private static async Task<IResult> CreateAsync(
         CreateDepartmentRequest request,
-        IDepartmentService departmentService,
+        IOperationsFacade facade,
         CancellationToken ct
     )
     {
-        var department = await departmentService.CreateAsync(request, ct);
+        var department = await facade.CreateDepartmentAsync(request, ct);
         return Results.Created($"/api/departments/{department.Id}", department);
     }
 }

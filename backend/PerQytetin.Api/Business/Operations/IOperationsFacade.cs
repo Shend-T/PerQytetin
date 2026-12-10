@@ -12,6 +12,17 @@ public interface IOperationsFacade
         CancellationToken ct
     );
 
+    // Department
+    Task<IReadOnlyList<DepartmentResponse>> GetAllDepartmentsAsync(CancellationToken ct);
+
+    Task<DepartmentResponse?> GetDepartmentByIdAsync(int id, CancellationToken ct);
+
+    Task<DepartmentResponse> CreateDepartmentAsync(
+        CreateDepartmentRequest request,
+        CancellationToken ct
+    );
+
+    // Assignment
     Task<AssignmentResponse> AssignAsync(
         AssignmentRequest request,
         int assignedByUserId,
