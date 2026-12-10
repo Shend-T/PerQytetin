@@ -72,7 +72,9 @@ builder.Services.AddScoped<UserService>();
 
 // Abonimet & Agregimi (Engagement)
 builder.Services.AddEngagementModule();
-builder.Services.AddScoped<IReportCatalog, ReportCatalog>();
+builder.Services.AddScoped<ReportCatalog>();
+builder.Services.AddScoped<IReportFacade, ReportFacade>();
+builder.Services.AddScoped<IReportCatalog>(provider => provider.GetRequiredService<IReportFacade>());
 builder.Services.AddScoped<PhotoStorage>();
 builder.Services.AddScoped<ReportService>();
 

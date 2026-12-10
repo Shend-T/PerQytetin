@@ -35,7 +35,7 @@ public static class ReportEndpoints
         [FromForm] SubmitReportRequest request,
         [FromForm] IFormFile photo,
         ClaimsPrincipal user,
-        ReportService service,
+        IReportFacade facade,
         CancellationToken cancellationToken
     )
     {
@@ -44,30 +44,30 @@ public static class ReportEndpoints
             return Results.Unauthorized();
         }
 
-        var result = await service.SubmitReportAsync(request, userId, photo, cancellationToken);
+        var result = await facade.SubmitReportAsync(request, userId, photo, cancellationToken);
         return Results.Created($"/api/reports/{result.ReferenceCode}", result);
     }
 
     private static async Task<IResult> GetPublicReportsAsync(
-        ReportService service,
+        IReportFacade facade,
         CancellationToken cancellationToken,
         int? categoryId = null,
         ReportStatus? status = null,
         int page = 1
     ) =>
-        Results.Ok(await service.GetPublicReportsAsync(categoryId, status, page, cancellationToken));
+        Results.Ok(await facade.GetPublicReportsAsync(categoryId, status, page, cancellationToken));
 
     private static async Task<IResult> GetReportDetailsAsync(
         string referenceCode,
         ClaimsPrincipal user,
-        ReportService service,
+        IReportFacade facade,
         CancellationToken cancellationToken
     ) =>
-        Results.Ok(await service.GetReportDetailsAsync(referenceCode, GetUserId(user), cancellationToken));
+        Results.Ok(await facade.GetReportDetailsAsync(referenceCode, GetUserId(user), cancellationToken));
 
     private static async Task<IResult> GetMyReportsAsync(
         ClaimsPrincipal user,
-        ReportService service,
+        IReportFacade facade,
         CancellationToken cancellationToken,
         int page = 1
     )
@@ -77,13 +77,13 @@ public static class ReportEndpoints
             return Results.Unauthorized();
         }
 
-        return Results.Ok(await service.GetMyReportsAsync(userId, page, cancellationToken));
+        return Results.Ok(await facade.GetMyReportsAsync(userId, page, cancellationToken));
     }
 
     private static async Task<IResult> GetActiveCategoriesAsync(
-        ReportService service,
+        IReportFacade facade,
         CancellationToken cancellationToken
-    ) => Results.Ok(await service.GetActiveCategoriesAsync(cancellationToken));
+    ) => Results.Ok(await facade.GetActiveCategoriesAsync(cancellationToken));
 
     private static int? GetUserId(ClaimsPrincipal user) =>
         int.TryParse(user.FindFirstValue(ClaimTypes.NameIdentifier), out var userId) ? userId : null;
