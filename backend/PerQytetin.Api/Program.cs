@@ -115,6 +115,8 @@ app.MapGroup("/api/users")
 app.MapGroup("/api/departments").WithTags("Departments").MapDepartmentEndpoints();
 app.MapGroup("/api/assignments").WithTags("Assignments").MapAssignmentEndpoints();
 
+app.MapGroup("/api/operations").WithTags("Operations").MapOperationsEndpoints();
+
 // Abonimet & Agregimi
 app.MapEngagementEndpoints();
 
