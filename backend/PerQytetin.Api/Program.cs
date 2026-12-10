@@ -77,6 +77,7 @@ builder.Services.AddScoped<IReportFacade, ReportFacade>();
 builder.Services.AddScoped<IReportCatalog>(provider => provider.GetRequiredService<IReportFacade>());
 builder.Services.AddScoped<PhotoStorage>();
 builder.Services.AddScoped<ReportService>();
+builder.Services.AddScoped<CategoryService>();
 
 var app = builder.Build();
 
@@ -110,6 +111,7 @@ app.MapGroup("/api/users")
 // Abonimet & Agregimi
 app.MapEngagementEndpoints();
 app.MapReportEndpoints();
+app.MapCategoryEndpoints();
 
 using (var scope = app.Services.CreateScope())
 {

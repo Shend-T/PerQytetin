@@ -24,10 +24,6 @@ public static class ReportEndpoints
             .RequireAuthorization(AppPolicies.Citizen)
             .MapGet("/", GetMyReportsAsync);
 
-        app.MapGroup("/api/categories")
-            .WithTags("Categories")
-            .MapGet("/", GetActiveCategoriesAsync);
-
         return app;
     }
 
@@ -79,11 +75,6 @@ public static class ReportEndpoints
 
         return Results.Ok(await facade.GetMyReportsAsync(userId, page, cancellationToken));
     }
-
-    private static async Task<IResult> GetActiveCategoriesAsync(
-        IReportFacade facade,
-        CancellationToken cancellationToken
-    ) => Results.Ok(await facade.GetActiveCategoriesAsync(cancellationToken));
 
     private static int? GetUserId(ClaimsPrincipal user) =>
         int.TryParse(user.FindFirstValue(ClaimTypes.NameIdentifier), out var userId) ? userId : null;
