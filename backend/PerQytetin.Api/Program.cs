@@ -8,16 +8,13 @@ using PerQytetin.Api.Business.Operations.Services;
 using PerQytetin.Api.Business.Reporting;
 using PerQytetin.Api.Business.Shared;
 using PerQytetin.Api.Data;
+using PerQytetin.Api.Data.Operations.Seeders;
 using PerQytetin.Api.Data.Reporting;
 using PerQytetin.Api.Data.Shared;
 using PerQytetin.Api.Middleware;
 using PerQytetin.Api.Presentation.Engagement;
-using PerQytetin.Api.Presentation.Reporting;
-using PerQytetin.Api.Data.Operations.Seeders;
-using PerQytetin.Api.Data.Shared;
-using PerQytetin.Api.Middleware;
-using PerQytetin.Api.Presentation.Engagement;
 using PerQytetin.Api.Presentation.Operations;
+using PerQytetin.Api.Presentation.Reporting;
 using PerQytetin.Api.Presentation.Shared;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -91,6 +88,7 @@ builder.Services.AddScoped<IOperationsMetrics, OperationsMetrics>();
 builder.Services.AddScoped<IDepartmentService, DepartmentService>();
 builder.Services.AddScoped<IAssignmentService, AssignmentService>();
 builder.Services.AddScoped<IWorkNoteService, WorkNoteService>();
+builder.Services.AddScoped<IQueueService, QueueService>();
 
 builder.Services.AddScoped<StatusService>();
 builder.Services.AddScoped<StatusTransitionPolicy>();
@@ -100,7 +98,9 @@ builder.Services.AddScoped<StatusChangeService>();
 builder.Services.AddEngagementModule();
 builder.Services.AddScoped<ReportCatalog>();
 builder.Services.AddScoped<IReportFacade, ReportFacade>();
-builder.Services.AddScoped<IReportCatalog>(provider => provider.GetRequiredService<IReportFacade>());
+builder.Services.AddScoped<IReportCatalog>(provider =>
+    provider.GetRequiredService<IReportFacade>()
+);
 builder.Services.AddScoped<PhotoStorage>();
 builder.Services.AddScoped<ReportService>();
 builder.Services.AddScoped<CategoryService>();
@@ -124,10 +124,7 @@ if (string.IsNullOrWhiteSpace(webRoot))
 }
 
 Directory.CreateDirectory(webRoot);
-app.UseStaticFiles(new StaticFileOptions
-{
-    FileProvider = new PhysicalFileProvider(webRoot),
-});
+app.UseStaticFiles(new StaticFileOptions { FileProvider = new PhysicalFileProvider(webRoot) });
 
 app.UseAuthentication();
 app.UseAuthorization();
@@ -141,6 +138,7 @@ app.MapGroup("/api/users")
 // Shqyrtimi & Zgjidhja
 app.MapGroup("/api/departments").WithTags("Departments").MapDepartmentEndpoints();
 app.MapGroup("/api/assignments").WithTags("Assignments").MapAssignmentEndpoints();
+app.MapGroup("/api/queue").WithTags("Queue").MapQueueEndpoints();
 app.MapGroup("/api/status").WithTags("Status").MapStatusEndpoints();
 
 // Abonimet & Agregimi

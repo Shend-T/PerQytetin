@@ -3,6 +3,7 @@ using PerQytetin.Api.Business.Operations.Services;
 using PerQytetin.Api.Data;
 using PerQytetin.Api.Data.Shared;
 using PerQytetin.Api.DTOs.Operations;
+using PerQytetin.Api.DTOs.Shared;
 using PerQytetin.Api.Exceptions;
 using PerQytetin.Api.Mappings.Operations;
 
@@ -14,18 +15,21 @@ public class OperationsFacade : IOperationsFacade
     private readonly IDepartmentService _departments;
     private readonly IWorkNoteService _workNotes;
     private readonly StatusService _statuses;
+    private readonly IQueueService _queues;
 
     public OperationsFacade(
         IDepartmentService departments,
         IAssignmentService assignments,
         IWorkNoteService workNotes,
-        StatusService statuses
+        StatusService statuses,
+        IQueueService queues
     )
     {
         _assignments = assignments;
         _statuses = statuses;
         _departments = departments;
         _workNotes = workNotes;
+        _queues = queues;
     }
 
     // Department
@@ -104,4 +108,13 @@ public class OperationsFacade : IOperationsFacade
         int reportId,
         CancellationToken ct
     ) => _workNotes.GetByReportAsync(reportId, ct);
+
+    // Queue
+    public Task<PagedResponse<QueueItemResponse>> GetQueueAsync(
+        ReportStatus? status,
+        int? categoryId,
+        int page,
+        int pageSize,
+        CancellationToken ct
+    ) => _queues.GetQueueAsync(status, categoryId, page, pageSize, ct);
 }
