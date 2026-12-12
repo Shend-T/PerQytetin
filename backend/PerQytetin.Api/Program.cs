@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.FileProviders;
 using PerQytetin.Api.Business.Engagement.Contracts;
 using PerQytetin.Api.Business.Operations;
 using PerQytetin.Api.Business.Operations.Policies;
@@ -7,6 +8,11 @@ using PerQytetin.Api.Business.Operations.Services;
 using PerQytetin.Api.Business.Reporting;
 using PerQytetin.Api.Business.Shared;
 using PerQytetin.Api.Data;
+using PerQytetin.Api.Data.Reporting;
+using PerQytetin.Api.Data.Shared;
+using PerQytetin.Api.Middleware;
+using PerQytetin.Api.Presentation.Engagement;
+using PerQytetin.Api.Presentation.Reporting;
 using PerQytetin.Api.Data.Operations.Seeders;
 using PerQytetin.Api.Data.Shared;
 using PerQytetin.Api.Middleware;
@@ -92,7 +98,13 @@ builder.Services.AddScoped<StatusChangeService>();
 
 // Abonimet & Agregimi (Engagement)
 builder.Services.AddEngagementModule();
-builder.Services.AddScoped<IReportCatalog, ReportCatalog>();
+builder.Services.AddScoped<ReportCatalog>();
+builder.Services.AddScoped<IReportFacade, ReportFacade>();
+builder.Services.AddScoped<IReportCatalog>(provider => provider.GetRequiredService<IReportFacade>());
+builder.Services.AddScoped<PhotoStorage>();
+builder.Services.AddScoped<ReportService>();
+builder.Services.AddScoped<CategoryService>();
+builder.Services.AddScoped<ReportPhotoService>();
 
 var app = builder.Build();
 
@@ -104,6 +116,18 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+
+var webRoot = app.Environment.WebRootPath;
+if (string.IsNullOrWhiteSpace(webRoot))
+{
+    webRoot = Path.Combine(app.Environment.ContentRootPath, "wwwroot");
+}
+
+Directory.CreateDirectory(webRoot);
+app.UseStaticFiles(new StaticFileOptions
+{
+    FileProvider = new PhysicalFileProvider(webRoot),
+});
 
 app.UseAuthentication();
 app.UseAuthorization();
@@ -121,6 +145,9 @@ app.MapGroup("/api/status").WithTags("Status").MapStatusEndpoints();
 
 // Abonimet & Agregimi
 app.MapEngagementEndpoints();
+app.MapReportEndpoints();
+app.MapCategoryEndpoints();
+app.MapReportPhotoEndpoints();
 
 using (var scope = app.Services.CreateScope())
 {

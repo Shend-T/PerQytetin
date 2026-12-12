@@ -28,8 +28,8 @@ public class ExceptionHandlingMiddleware
             if (context.Response.HasStarted)
                 throw;
 
-            if (e is InvalidStatusTransitionException)
-                _logger.LogWarning("Invalid status transition: {Message}", e.Message);
+            if (e is InvalidStatusTransitionException or ReportValidationException or ReportNotFoundException)
+                _logger.LogWarning("Request failed: {Message}", e.Message);
             else
                 _logger.LogError(e, "Unhandled exception");
 
@@ -42,6 +42,8 @@ public class ExceptionHandlingMiddleware
         var (statusCode, message) = ex switch
         {
             InvalidStatusTransitionException => (StatusCodes.Status409Conflict, ex.Message),
+            ReportValidationException => (StatusCodes.Status400BadRequest, ex.Message),
+            ReportNotFoundException => (StatusCodes.Status404NotFound, ex.Message),
             NotFoundException => (StatusCodes.Status404NotFound, ex.Message),
             UnauthorizedException => (StatusCodes.Status403Forbidden, ex.Message),
             BusinessRuleException => (StatusCodes.Status400BadRequest, ex.Message),
