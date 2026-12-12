@@ -2,6 +2,9 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.FileProviders;
 using PerQytetin.Api.Business.Engagement.Contracts;
+using PerQytetin.Api.Business.Operations;
+using PerQytetin.Api.Business.Operations.Policies;
+using PerQytetin.Api.Business.Operations.Services;
 using PerQytetin.Api.Business.Reporting;
 using PerQytetin.Api.Business.Shared;
 using PerQytetin.Api.Data;
@@ -10,6 +13,11 @@ using PerQytetin.Api.Data.Shared;
 using PerQytetin.Api.Middleware;
 using PerQytetin.Api.Presentation.Engagement;
 using PerQytetin.Api.Presentation.Reporting;
+using PerQytetin.Api.Data.Operations.Seeders;
+using PerQytetin.Api.Data.Shared;
+using PerQytetin.Api.Middleware;
+using PerQytetin.Api.Presentation.Engagement;
+using PerQytetin.Api.Presentation.Operations;
 using PerQytetin.Api.Presentation.Shared;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -65,11 +73,28 @@ builder
     .Services.AddAuthorizationBuilder()
     .AddPolicy(AppPolicies.Citizen, policy => policy.RequireRole(AppRoles.Citizen))
     .AddPolicy(AppPolicies.Staff, policy => policy.RequireRole(AppRoles.Staff))
-    .AddPolicy(AppPolicies.Admin, policy => policy.RequireRole(AppRoles.Admin));
+    .AddPolicy(AppPolicies.Admin, policy => policy.RequireRole(AppRoles.Admin))
+    .AddPolicy(
+        AppPolicies.StaffOrAdmin,
+        policy => policy.RequireRole(AppRoles.Staff, AppRoles.Admin)
+    );
 
 builder.Services.AddScoped<AuthService>();
 builder.Services.AddScoped<UserRepository>();
 builder.Services.AddScoped<UserService>();
+
+// Shqyrtimi & Zgjidhja
+builder.Services.AddScoped<IOperationsFacade, OperationsFacade>();
+
+builder.Services.AddScoped<IOperationsMetrics, OperationsMetrics>();
+
+builder.Services.AddScoped<IDepartmentService, DepartmentService>();
+builder.Services.AddScoped<IAssignmentService, AssignmentService>();
+builder.Services.AddScoped<IWorkNoteService, WorkNoteService>();
+
+builder.Services.AddScoped<StatusService>();
+builder.Services.AddScoped<StatusTransitionPolicy>();
+builder.Services.AddScoped<StatusChangeService>();
 
 // Abonimet & Agregimi (Engagement)
 builder.Services.AddEngagementModule();
@@ -113,6 +138,11 @@ app.MapGroup("/api/users")
     .RequireAuthorization(AppPolicies.Admin)
     .MapUserEndpoints();
 
+// Shqyrtimi & Zgjidhja
+app.MapGroup("/api/departments").WithTags("Departments").MapDepartmentEndpoints();
+app.MapGroup("/api/assignments").WithTags("Assignments").MapAssignmentEndpoints();
+app.MapGroup("/api/status").WithTags("Status").MapStatusEndpoints();
+
 // Abonimet & Agregimi
 app.MapEngagementEndpoints();
 app.MapReportEndpoints();
@@ -124,15 +154,29 @@ using (var scope = app.Services.CreateScope())
     var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole<int>>>();
 
     await RoleSeeder.SeedAsync(roleManager);
+    await DepartmentSeeder.SeedAsync(scope.ServiceProvider.GetRequiredService<AppDbContext>());
 
     if (app.Environment.IsDevelopment())
     {
+        await DemoCategorySeeder.SeedAsync(
+            scope.ServiceProvider.GetRequiredService<AppDbContext>()
+        );
+
         await DemoUserSeeder.SeedAsync(
+            scope.ServiceProvider.GetRequiredService<AppDbContext>(),
             scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>(),
             app.Configuration,
-            scope
-                .ServiceProvider.GetRequiredService<ILoggerFactory>()
-                .CreateLogger("DemoUserSeeder")
+            scope.ServiceProvider.GetRequiredService<ILogger<Program>>()
+        );
+
+        await DemoReportSeeder.SeedAsync(
+            scope.ServiceProvider.GetRequiredService<AppDbContext>(),
+            scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>()
+        );
+
+        await WorkNoteSeeder.SeedAsync(
+            scope.ServiceProvider.GetRequiredService<AppDbContext>(),
+            scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>()
         );
     }
 }

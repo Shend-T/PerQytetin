@@ -25,7 +25,8 @@ public class ExceptionHandlingMiddleware
         }
         catch (Exception e)
         {
-            if (context.Response.HasStarted) throw;
+            if (context.Response.HasStarted)
+                throw;
 
             if (e is InvalidStatusTransitionException or ReportValidationException or ReportNotFoundException)
                 _logger.LogWarning("Request failed: {Message}", e.Message);
@@ -43,6 +44,9 @@ public class ExceptionHandlingMiddleware
             InvalidStatusTransitionException => (StatusCodes.Status409Conflict, ex.Message),
             ReportValidationException => (StatusCodes.Status400BadRequest, ex.Message),
             ReportNotFoundException => (StatusCodes.Status404NotFound, ex.Message),
+            NotFoundException => (StatusCodes.Status404NotFound, ex.Message),
+            UnauthorizedException => (StatusCodes.Status403Forbidden, ex.Message),
+            BusinessRuleException => (StatusCodes.Status400BadRequest, ex.Message),
             _ => (StatusCodes.Status500InternalServerError, "An unexpected error occurred."),
         };
 

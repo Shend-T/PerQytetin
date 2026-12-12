@@ -400,9 +400,6 @@ namespace PerQytetin.Api.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
-                    b.Property<int?>("ApplicationUserId")
-                        .HasColumnType("integer");
-
                     b.Property<int>("CategoryId")
                         .HasColumnType("integer");
 
@@ -437,8 +434,6 @@ namespace PerQytetin.Api.Migrations
                         .HasColumnType("character varying(200)");
 
                     b.HasKey("Id");
-
-                    b.HasIndex("ApplicationUserId");
 
                     b.HasIndex("CitizenId");
 
@@ -499,6 +494,9 @@ namespace PerQytetin.Api.Migrations
                         .IsConcurrencyToken()
                         .HasColumnType("text");
 
+                    b.Property<int?>("DepartmentId")
+                        .HasColumnType("integer");
+
                     b.Property<string>("Email")
                         .HasMaxLength(256)
                         .HasColumnType("character varying(256)");
@@ -544,6 +542,8 @@ namespace PerQytetin.Api.Migrations
                         .HasColumnType("character varying(256)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("DepartmentId");
 
                     b.HasIndex("NormalizedEmail")
                         .HasDatabaseName("EmailIndex");
@@ -711,10 +711,6 @@ namespace PerQytetin.Api.Migrations
 
             modelBuilder.Entity("PerQytetin.Api.Data.Reporting.Report", b =>
                 {
-                    b.HasOne("PerQytetin.Api.Data.Shared.ApplicationUser", null)
-                        .WithMany("Reports")
-                        .HasForeignKey("ApplicationUserId");
-
                     b.HasOne("PerQytetin.Api.Data.Reporting.Category", "Category")
                         .WithMany("Reports")
                         .HasForeignKey("CategoryId")
@@ -722,7 +718,7 @@ namespace PerQytetin.Api.Migrations
                         .IsRequired();
 
                     b.HasOne("PerQytetin.Api.Data.Shared.ApplicationUser", "Citizen")
-                        .WithMany()
+                        .WithMany("Reports")
                         .HasForeignKey("CitizenId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
@@ -741,6 +737,16 @@ namespace PerQytetin.Api.Migrations
                         .IsRequired();
 
                     b.Navigation("Report");
+                });
+
+            modelBuilder.Entity("PerQytetin.Api.Data.Shared.ApplicationUser", b =>
+                {
+                    b.HasOne("PerQytetin.Api.Data.Operations.Department", "Department")
+                        .WithMany()
+                        .HasForeignKey("DepartmentId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.Navigation("Department");
                 });
 
             modelBuilder.Entity("PerQytetin.Api.Data.Operations.Department", b =>

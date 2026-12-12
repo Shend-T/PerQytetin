@@ -32,6 +32,14 @@ public class AppDbContext : IdentityDbContext<ApplicationUser, IdentityRole<int>
     {
         base.OnModelCreating(modelBuilder);
 
+        modelBuilder.Entity<ApplicationUser>(b =>
+        {
+            b.HasOne(u => u.Department)
+                .WithMany()
+                .HasForeignKey(u => u.DepartmentId)
+                .OnDelete(DeleteBehavior.SetNull);
+        });
+
         modelBuilder.Entity<Department>(b =>
         {
             b.ToTable("departments");
@@ -59,6 +67,8 @@ public class AppDbContext : IdentityDbContext<ApplicationUser, IdentityRole<int>
                 .WithMany(u => u.Assignments)
                 .HasForeignKey(x => x.AssignedToUserId)
                 .OnDelete(DeleteBehavior.Restrict);
+
+            b.HasIndex(x => x.AssignedToUserId);
 
             b.HasIndex(x => x.ReportId).HasFilter("\"IsActive\" = true").IsUnique();
         });
@@ -137,7 +147,12 @@ public class AppDbContext : IdentityDbContext<ApplicationUser, IdentityRole<int>
                 .OnDelete(DeleteBehavior.Cascade);
 
             // lista e njoftimeve dhe numri i te palexuarave
-            b.HasIndex(x => new { x.UserId, x.IsRead, x.CreatedAt });
+            b.HasIndex(x => new
+            {
+                x.UserId,
+                x.IsRead,
+                x.CreatedAt,
+            });
         });
 
         modelBuilder.Entity<Report>(r =>
@@ -149,7 +164,7 @@ public class AppDbContext : IdentityDbContext<ApplicationUser, IdentityRole<int>
             r.Property(x => x.Description).IsRequired().HasMaxLength(4000);
 
             r.HasOne(x => x.Citizen)
-                .WithMany()
+                .WithMany(u => u.Reports)
                 .HasForeignKey(x => x.CitizenId)
                 .OnDelete(DeleteBehavior.Restrict);
             r.HasOne(x => x.Category)
