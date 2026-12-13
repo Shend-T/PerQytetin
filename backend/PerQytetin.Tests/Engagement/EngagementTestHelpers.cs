@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using PerQytetin.Api.DTOs.Shared;
 using PerQytetin.Api.Business.Engagement.Contracts;
 using PerQytetin.Api.Business.Shared.Events;
 using PerQytetin.Api.Data;
@@ -40,6 +41,20 @@ internal sealed class FakeReportCatalog : IReportCatalog
 
     public Task<IReadOnlyList<CategoryCount>> GetCountsByCategoryAsync(CancellationToken ct = default) =>
         Task.FromResult<IReadOnlyList<CategoryCount>>(Categories);
+
+    public Task<ReportSnapshot?> FindReportAsync(int reportId, CancellationToken ct) =>
+        throw new NotImplementedException();
+
+    public Task SetStatusAsync(int reportId, ReportStatus status, CancellationToken ct) =>
+        throw new NotImplementedException();
+
+    public Task<PagedResponse<ReportSummary>> GetReportsByStatusAsync(
+        IReadOnlyCollection<ReportStatus> statuses,
+        int? categoryId,
+        int page,
+        int pageSize,
+        CancellationToken ct
+    ) => throw new NotImplementedException();
 }
 
 internal sealed class FakeOperationsMetrics : IOperationsMetrics
