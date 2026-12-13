@@ -6,9 +6,7 @@ namespace PerQytetin.Api.DTOs.Reporting;
 public record SubmitReportRequest(
     string Title,
     string Description,
-    int CategoryId,
-    decimal Latitude,
-    decimal Longitude
+    int CategoryId
 );
 
 public record SubmitReportResult(int ReportId, string ReferenceCode);
@@ -20,8 +18,6 @@ public record ReportListItem(
     string CategoryName,
     [property: JsonConverter(typeof(JsonStringEnumConverter))] ReportStatus Status,
     DateTime CreatedAt,
-    decimal Latitude,
-    decimal Longitude,
     string? PhotoUrl
 );
 
@@ -33,8 +29,6 @@ public record ReportDetailsResponse(
     string CategoryName,
     [property: JsonConverter(typeof(JsonStringEnumConverter))] ReportStatus Status,
     DateTime CreatedAt,
-    decimal Latitude,
-    decimal Longitude,
     string? PhotoUrl
 );
 
