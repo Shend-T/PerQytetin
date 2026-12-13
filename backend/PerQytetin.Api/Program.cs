@@ -14,9 +14,6 @@ using PerQytetin.Api.Middleware;
 using PerQytetin.Api.Presentation.Engagement;
 using PerQytetin.Api.Presentation.Reporting;
 using PerQytetin.Api.Data.Operations.Seeders;
-using PerQytetin.Api.Data.Shared;
-using PerQytetin.Api.Middleware;
-using PerQytetin.Api.Presentation.Engagement;
 using PerQytetin.Api.Presentation.Operations;
 using PerQytetin.Api.Presentation.Shared;
 
