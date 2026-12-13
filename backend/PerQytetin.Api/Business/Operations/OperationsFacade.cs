@@ -73,6 +73,11 @@ public class OperationsFacade : IOperationsFacade
         return _statuses.ChangeStatusAsync(reportId, request, changedByUserId, ct);
     }
 
+    public Task<IReadOnlyList<StatusChangeResponse>> GetStatusHistoryAsync(
+        int reportId,
+        CancellationToken ct
+    ) => _statuses.GetHistoryAsync(reportId, ct);
+
     public Task<AssignmentResponse?> GetActiveAssignmentAsync(int reportId, CancellationToken ct)
     {
         return _assignments.GetActiveAssignmentAsync(reportId, ct);
