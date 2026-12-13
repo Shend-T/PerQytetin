@@ -15,6 +15,11 @@ public interface IOperationsFacade
         CancellationToken ct
     );
 
+    Task<IReadOnlyList<StatusChangeResponse>> GetStatusHistoryAsync(
+        int reportId,
+        CancellationToken ct
+    );
+
     // Department
     Task<IReadOnlyList<DepartmentResponse>> GetAllDepartmentsAsync(CancellationToken ct);
 
