@@ -82,23 +82,6 @@ public class ReportServiceTests : IDisposable
     }
 
     [Fact]
-    public async Task SubmitReportAsync_InvalidCoordinates_ThrowsAndSavesNothing()
-    {
-        await using var db = CreateDb();
-        var category = await SeedCategory(db);
-        var dispatcher = new RecordingDispatcher();
-        var service = CreateService(db, dispatcher);
-        var request = ValidRequest(category.Id) with { Latitude = 91 };
-
-        await Assert.ThrowsAsync<ReportValidationException>(() =>
-            service.SubmitReportAsync(request, 10, CreatePhoto())
-        );
-
-        Assert.Empty(db.Reports);
-        Assert.Empty(dispatcher.Events);
-    }
-
-    [Fact]
     public async Task SubmitReportAsync_InvalidPhoto_ThrowsAndSavesNothing()
     {
         await using var db = CreateDb();
@@ -265,7 +248,7 @@ public class ReportServiceTests : IDisposable
         );
 
     private static SubmitReportRequest ValidRequest(int categoryId) =>
-        new("Damaged road", "There is a large pothole in the road.", categoryId, 42.65m, 21.16m);
+        new("Damaged road", "There is a large pothole in the road.", categoryId);
 
     private static FormFile CreatePhoto(string fileName = "test.png", string contentType = "image/png")
     {

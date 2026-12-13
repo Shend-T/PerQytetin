@@ -20,7 +20,7 @@ public class ReportCatalogTests
         db.Reports.Add(new Report { Id = 1, Status = status });
         await db.SaveChangesAsync();
 
-        var result = await new ReportCatalog(db).IsPublicAsync(1);
+        var result = await new ReportCatalog(db).IsPublicAsync(1, default);
 
         Assert.True(result);
     }
@@ -32,7 +32,7 @@ public class ReportCatalogTests
         db.Reports.Add(new Report { Id = 1, Status = ReportStatus.Rejected });
         await db.SaveChangesAsync();
 
-        var result = await new ReportCatalog(db).IsPublicAsync(1);
+        var result = await new ReportCatalog(db).IsPublicAsync(1, default);
 
         Assert.False(result);
     }
@@ -42,7 +42,7 @@ public class ReportCatalogTests
     {
         await using var db = CreateDb();
 
-        var result = await new ReportCatalog(db).IsPublicAsync(999);
+        var result = await new ReportCatalog(db).IsPublicAsync(999, default);
 
         Assert.False(result);
     }
@@ -62,7 +62,7 @@ public class ReportCatalogTests
         );
         await db.SaveChangesAsync();
 
-        var result = await new ReportCatalog(db).GetCountsByCategoryAsync();
+        var result = await new ReportCatalog(db).GetCountsByCategoryAsync(default);
 
         Assert.Equal(2, result.Count);
         Assert.Equal("Lighting", result[0].CategoryName);
@@ -81,7 +81,7 @@ public class ReportCatalogTests
         );
         await db.SaveChangesAsync();
 
-        var result = await new ReportCatalog(db).GetCountsByCategoryAsync();
+        var result = await new ReportCatalog(db).GetCountsByCategoryAsync(default);
 
         var category = Assert.Single(result);
         Assert.Equal(1, category.CategoryId);

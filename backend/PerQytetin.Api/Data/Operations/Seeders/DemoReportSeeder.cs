@@ -16,8 +16,6 @@ public static class DemoReportSeeder
             ReferenceCode = "PQ-DEV-0001",
             Title = "Damaged street lighting",
             Description = "Several street lights are not functioning.",
-            Latitude = 42.6629m,
-            Longitude = 21.1655m,
             Status = ReportStatus.InReview,
         },
         new()
@@ -25,8 +23,6 @@ public static class DemoReportSeeder
             ReferenceCode = "PQ-DEV-0002",
             Title = "Damaged pavement",
             Description = "The pavement is damaged and difficult for pedestrians to use.",
-            Latitude = 42.6635m,
-            Longitude = 21.1640m,
             Status = ReportStatus.InReview,
         },
         new()
@@ -34,8 +30,6 @@ public static class DemoReportSeeder
             ReferenceCode = "PQ-DEV-0003",
             Title = "Illegal waste disposal",
             Description = "Waste has been dumped in a public area.",
-            Latitude = 42.6610m,
-            Longitude = 21.1670m,
             Status = ReportStatus.InReview,
         },
     ];

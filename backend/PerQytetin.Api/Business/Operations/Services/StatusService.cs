@@ -64,4 +64,23 @@ public class StatusService
 
         return change.ToStatusChangeResponse();
     }
+
+    public async Task<IReadOnlyList<StatusChangeResponse>> GetHistoryAsync(
+        int reportId,
+        CancellationToken ct
+    )
+    {
+        _ =
+            await _reports.FindReportAsync(reportId, ct)
+            ?? throw new NotFoundException("Raporti nuk u gjet.");
+
+        var changes = await _db
+            .StatusChanges.AsNoTracking()
+            .Where(c => c.ReportId == reportId)
+            .OrderBy(c => c.ChangedAt)
+            .ThenBy(c => c.Id)
+            .ToListAsync(ct);
+
+        return changes.Select(c => c.ToStatusChangeResponse()).ToList();
+    }
 }
