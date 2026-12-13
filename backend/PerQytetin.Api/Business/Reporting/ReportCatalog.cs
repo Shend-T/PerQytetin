@@ -70,7 +70,7 @@ public class ReportCatalog : IReportCatalog
             .Take(pageSize)
             .Select(r => new ReportSummary(
                 r.Id, r.ReferenceCode, r.Title, r.Category.Name,
-                r.Status, r.Latitude, r.Longitude, r.CreatedAt))
+                r.Status, r.CreatedAt))
             .ToListAsync(ct);
 
         return new PagedResponse<ReportSummary>(items, page, pageSize, totalCount);
