@@ -14,6 +14,8 @@ public static class StatusEndpoints
             .MapPatch("/reports/{reportId:int}/status", ChangeStatusAsync)
             .RequireAuthorization(AppPolicies.StaffOrAdmin);
 
+        group.MapGet("/reports/{reportId:int}/history", GetHistoryAsync).RequireAuthorization();
+
         return group;
     }
 
@@ -33,5 +35,16 @@ public static class StatusEndpoints
         var change = await facade.ChangeStatusAsync(reportId, request, assignedByUserId, ct);
 
         return Results.Ok(change);
+    }
+
+    private static async Task<IResult> GetHistoryAsync(
+        int reportId,
+        IOperationsFacade facade,
+        CancellationToken ct
+    )
+    {
+        var history = await facade.GetStatusHistoryAsync(reportId, ct);
+
+        return Results.Ok(history);
     }
 }
