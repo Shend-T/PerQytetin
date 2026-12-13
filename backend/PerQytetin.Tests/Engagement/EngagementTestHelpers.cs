@@ -1,5 +1,4 @@
 using Microsoft.EntityFrameworkCore;
-using PerQytetin.Api.DTOs.Shared;
 using PerQytetin.Api.Business.Engagement.Contracts;
 using PerQytetin.Api.Business.Shared.Events;
 using PerQytetin.Api.Data;
