@@ -1,3 +1,4 @@
+using PerQytetin.Api.Business.Engagement.Contracts;
 using PerQytetin.Api.Business.Operations.Policies;
 using PerQytetin.Api.Business.Shared.Events;
 using PerQytetin.Api.Data;
@@ -12,31 +13,34 @@ public class StatusChangeService
     private readonly AppDbContext _db;
     private readonly StatusTransitionPolicy _policy;
     private readonly IDomainEventDispatcher _events;
+    private readonly IReportCatalog _reports;
 
     public StatusChangeService(
         AppDbContext db,
         StatusTransitionPolicy policy,
-        IDomainEventDispatcher events
+        IDomainEventDispatcher events,
+        IReportCatalog reports
     )
     {
         _db = db;
         _policy = policy;
         _events = events;
+        _reports = reports;
     }
 
     public async Task<StatusChange> ApplyAsync(
-        Report report,
+        ReportSnapshot report,
         ReportStatus target,
         int changedByUserId,
         string? note,
-        CancellationToken ct = default
+        CancellationToken ct
     )
     {
         var from = report.Status;
         _policy.EnsureCanTransition(from, target);
 
         var changedAt = DateTime.UtcNow;
-        report.Status = target;
+        await _reports.SetStatusAsync(report.Id, target, ct);
 
         var change = new StatusChange
         {

@@ -1,5 +1,7 @@
+using PerQytetin.Api.Data.Shared;
 using PerQytetin.Api.DTOs;
 using PerQytetin.Api.DTOs.Operations;
+using PerQytetin.Api.DTOs.Shared;
 
 namespace PerQytetin.Api.Business.Operations;
 
@@ -53,4 +55,13 @@ public interface IOperationsFacade
     );
 
     Task<IReadOnlyList<WorkNoteResponse>> GetWorkNotesAsync(int reportId, CancellationToken ct);
+
+    // Queue
+    Task<PagedResponse<QueueItemResponse>> GetQueueAsync(
+        ReportStatus? status,
+        int? categoryId,
+        int page,
+        int pageSize,
+        CancellationToken ct
+    );
 }

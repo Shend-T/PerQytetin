@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using PerQytetin.Api.Business.Engagement.Contracts;
 using PerQytetin.Api.Data;
 using PerQytetin.Api.Data.Shared;
 using PerQytetin.Api.DTOs.Operations;
@@ -11,11 +12,13 @@ public class StatusService
 {
     private readonly AppDbContext _db;
     private readonly StatusChangeService _statusChanges;
+    private readonly IReportCatalog _reports;
 
-    public StatusService(AppDbContext db, StatusChangeService statusChanges)
+    public StatusService(AppDbContext db, StatusChangeService statusChanges, IReportCatalog reports)
     {
         _db = db;
         _statusChanges = statusChanges;
+        _reports = reports;
     }
 
     public async Task<StatusChangeResponse> ChangeStatusAsync(
@@ -36,7 +39,7 @@ public class StatusService
             throw new BusinessRuleException("Shenimi nuk mund t'ket me shume se 200 karaktere.");
 
         var report =
-            await _db.Reports.FirstOrDefaultAsync(r => r.Id == reportId, ct)
+            await _reports.FindReportAsync(reportId, ct)
             ?? throw new NotFoundException("Raporti nuk u gjet.");
 
         var change = await _statusChanges.ApplyAsync(
