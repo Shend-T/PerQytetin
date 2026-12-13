@@ -8,8 +8,6 @@ public class Report
     public string ReferenceCode { get; set; } = string.Empty;
     public string Title { get; set; } = string.Empty;
     public string Description { get; set; } = string.Empty;
-    public decimal Latitude { get; set; }
-    public decimal Longitude { get; set; }
     public ReportStatus Status { get; set; } = ReportStatus.Submitted;
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 

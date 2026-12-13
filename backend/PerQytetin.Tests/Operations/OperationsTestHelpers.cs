@@ -152,7 +152,12 @@ internal sealed class OperationsFixture
 
         var statusService = new StatusService(Db, StatusChanges);
 
-        Facade = new OperationsFacade(Assignments, statusService);
+        Facade = new OperationsFacade(
+            new DepartmentService(Db),
+            Assignments,
+            new WorkNoteService(Db),
+            statusService
+        );
     }
 
     private ApplicationUser AddUser(int id, string fullName, int roleId, Department? department)

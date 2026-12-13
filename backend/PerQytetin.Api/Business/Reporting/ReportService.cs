@@ -51,8 +51,6 @@ public class ReportService
                 Description = request.Description.Trim(),
                 CategoryId = request.CategoryId,
                 CitizenId = citizenId,
-                Latitude = request.Latitude,
-                Longitude = request.Longitude,
                 Status = ReportStatus.Submitted,
                 CreatedAt = now,
                 Photo = new ReportPhoto
@@ -229,16 +227,6 @@ public class ReportService
         if (request.CategoryId <= 0)
         {
             throw new ReportValidationException("Kategoria nuk eshte e vlefshme.");
-        }
-
-        if (request.Latitude < -90 || request.Latitude > 90)
-        {
-            throw new ReportValidationException("Latitude duhet te jete nga -90 deri ne 90.");
-        }
-
-        if (request.Longitude < -180 || request.Longitude > 180)
-        {
-            throw new ReportValidationException("Longitude duhet te jete nga -180 deri ne 180.");
         }
 
         ValidatePhoto(photo);

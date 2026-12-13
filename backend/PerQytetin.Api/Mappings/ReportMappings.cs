@@ -13,8 +13,6 @@ public static class ReportMappings
             report.Category.Name,
             report.Status,
             report.CreatedAt,
-            report.Latitude,
-            report.Longitude,
             report.Photo?.FileUrl
         );
 
@@ -27,8 +25,6 @@ public static class ReportMappings
             report.Category.Name,
             report.Status,
             report.CreatedAt,
-            report.Latitude,
-            report.Longitude,
             report.Photo?.FileUrl
         );
 
