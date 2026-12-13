@@ -9,7 +9,6 @@ namespace PerQytetin.Tests.Engagement;
 
 public class SubscriptionServiceTests
 {
-    // ENG-02: abonimi idempotent.
     [Fact]
     public async Task Subscribe_PublicReport_Twice_CreatesOneSubscription()
     {
@@ -24,7 +23,6 @@ public class SubscriptionServiceTests
         Assert.Equal(1, await db.Subscriptions.CountAsync());
     }
 
-    // ENG-02: raport që nuk ekziston / nuk është publik → false (404), asgjë nuk krijohet.
     [Fact]
     public async Task Subscribe_NotPublicReport_ReturnsFalse_AndCreatesNothing()
     {
@@ -35,7 +33,6 @@ public class SubscriptionServiceTests
         Assert.Empty(await db.Subscriptions.ToListAsync());
     }
 
-    // ENG-03: çabonimi idempotent; njoftimet mbeten.
     [Fact]
     public async Task Unsubscribe_RemovesSubscription_KeepsNotifications_AndIsIdempotent()
     {
@@ -71,7 +68,6 @@ public class SubscriptionServiceTests
         Assert.Equal(ReportStatus.InReview, item.ReportStatus);
     }
 
-    // ENG-01: ReportSubmitted i trajtuar dy herë → një abonim dhe një njoftim ReportReceived.
     [Fact]
     public async Task ReportSubmittedHandler_HandledTwice_CreatesOneSubscription_AndOneNotification()
     {

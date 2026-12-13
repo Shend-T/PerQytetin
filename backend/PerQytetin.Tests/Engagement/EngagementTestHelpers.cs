@@ -4,6 +4,7 @@ using PerQytetin.Api.Business.Engagement.Contracts;
 using PerQytetin.Api.Business.Shared.Events;
 using PerQytetin.Api.Data;
 using PerQytetin.Api.Data.Shared;
+using PerQytetin.Api.DTOs.Shared;
 
 namespace PerQytetin.Tests.Engagement;
 
@@ -36,17 +37,17 @@ internal sealed class FakeReportCatalog : IReportCatalog
     public HashSet<int> PublicReportIds { get; } = new();
     public List<CategoryCount> Categories { get; } = new();
 
-    public Task<bool> IsPublicAsync(int reportId, CancellationToken ct = default) =>
+    public Task<bool> IsPublicAsync(int reportId, CancellationToken ct) =>
         Task.FromResult(PublicReportIds.Contains(reportId));
 
-    public Task<IReadOnlyList<CategoryCount>> GetCountsByCategoryAsync(CancellationToken ct = default) =>
+    public Task<IReadOnlyList<CategoryCount>> GetCountsByCategoryAsync(CancellationToken ct) =>
         Task.FromResult<IReadOnlyList<CategoryCount>>(Categories);
 
     public Task<ReportSnapshot?> FindReportAsync(int reportId, CancellationToken ct) =>
-        throw new NotImplementedException();
+        Task.FromResult<ReportSnapshot?>(null);
 
     public Task SetStatusAsync(int reportId, ReportStatus status, CancellationToken ct) =>
-        throw new NotImplementedException();
+        Task.CompletedTask;
 
     public Task<PagedResponse<ReportSummary>> GetReportsByStatusAsync(
         IReadOnlyCollection<ReportStatus> statuses,
@@ -54,7 +55,7 @@ internal sealed class FakeReportCatalog : IReportCatalog
         int page,
         int pageSize,
         CancellationToken ct
-    ) => throw new NotImplementedException();
+    ) => Task.FromResult(new PagedResponse<ReportSummary>(Array.Empty<ReportSummary>(), page, pageSize, 0));
 }
 
 internal sealed class FakeOperationsMetrics : IOperationsMetrics

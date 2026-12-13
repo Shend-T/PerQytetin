@@ -2,10 +2,6 @@ using PerQytetin.Api.Business.Shared.Events;
 
 namespace PerQytetin.Api.Business.Engagement.Handlers;
 
-/// <summary>
-/// Vëzhguesi i ReportSubmitted (SAD 4.3.5): abonon raportuesin dhe i dërgon njoftimin
-/// ReportReceived. Nuk ruan – ruan publikuesi (Raportimi).
-/// </summary>
 public class ReportSubmittedHandler : IDomainEventHandler<ReportSubmitted>
 {
     private readonly SubscriptionService _subscriptions;

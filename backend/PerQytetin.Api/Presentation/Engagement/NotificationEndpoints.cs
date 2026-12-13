@@ -9,10 +9,10 @@ public static class NotificationEndpoints
     {
         var group = app.MapGroup("/api/notifications").RequireAuthorization().WithTags("Njoftimet");
 
-        group.MapGet("", GetMyNotificationsAsync); // ENG-06
-        group.MapGet("/unread-count", GetUnreadCountAsync); // ENG-07
-        group.MapPatch("/{notificationId:int}/read", MarkNotificationReadAsync); // ENG-08, ENG-10
-        group.MapPatch("/read-all", MarkAllReadAsync); // ENG-09
+        group.MapGet("", GetMyNotificationsAsync);
+        group.MapGet("/unread-count", GetUnreadCountAsync);
+        group.MapPatch("/{notificationId:int}/read", MarkNotificationReadAsync);
+        group.MapPatch("/read-all", MarkAllReadAsync);
 
         return app;
     }
@@ -58,7 +58,7 @@ public static class NotificationEndpoints
             return Results.Unauthorized();
         }
 
-        // ENG-10: 404 edhe kur njoftimi i përket tjetërkujt – nuk zbulojmë që ekziston.
+        // 404 edhe për njoftimin e tjetërkujt, që të mos zbulohet se ekziston.
         return await facade.MarkNotificationReadAsync(notificationId, userId, ct)
             ? Results.NoContent()
             : Results.NotFound(new { error = "NotificationNotFound" });

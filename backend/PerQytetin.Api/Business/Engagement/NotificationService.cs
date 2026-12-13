@@ -18,10 +18,7 @@ public class NotificationService
         _db = db;
     }
 
-    /// <summary>
-    /// ENG-01: njoftimi ReportReceived për raportuesin. Idempotent.
-    /// Thirret nga ReportSubmittedHandler, prandaj NUK thërret SaveChangesAsync.
-    /// </summary>
+    // Pa SaveChangesAsync – thirret nga ReportSubmittedHandler.
     public async Task NotifyReporterAsync(ReportSubmitted e, CancellationToken ct = default)
     {
         var exists =
@@ -50,12 +47,7 @@ public class NotificationService
         );
     }
 
-    /// <summary>
-    /// ENG-05 / skenari C2: saktësisht një njoftim StatusChanged për çdo abonent aktiv,
-    /// përveç autorit të ndryshimit.
-    /// Thirret nga ReportStatusChangedHandler, prandaj NUK thërret SaveChangesAsync.
-    /// </summary>
-    /// <returns>Numri i njoftimeve të krijuara (N).</returns>
+    // Pa SaveChangesAsync – thirret nga ReportStatusChangedHandler.
     public async Task<int> NotifySubscribersAsync(ReportStatusChanged e, CancellationToken ct = default)
     {
         var subscriberIds = await _db
@@ -82,9 +74,6 @@ public class NotificationService
         return subscriberIds.Count;
     }
 
-    /// <summary>
-    /// ENG-06: njoftimet e përdoruesit, më të rejat në fillim, 20 për faqe.
-    /// </summary>
     public async Task<PagedResult<NotificationDto>> GetForUserAsync(
         int userId,
         int page,
@@ -107,16 +96,9 @@ public class NotificationService
         return new PagedResult<NotificationDto>(items, page, PageSize, total);
     }
 
-    /// <summary>
-    /// ENG-07: numri i njoftimeve të palexuara.
-    /// </summary>
     public Task<int> GetUnreadCountAsync(int userId, CancellationToken ct = default) =>
         _db.Notifications.CountAsync(n => n.UserId == userId && !n.IsRead, ct);
 
-    /// <summary>
-    /// ENG-08 / ENG-10: shënon një njoftim si të lexuar vetëm nëse i përket përdoruesit.
-    /// </summary>
-    /// <returns>false kur njoftimi nuk ekziston ose i përket tjetërkujt (→ 404 NotificationNotFound).</returns>
     public async Task<bool> MarkReadAsync(int notificationId, int userId, CancellationToken ct = default)
     {
         var notification = await _db.Notifications.FirstOrDefaultAsync(
@@ -138,10 +120,6 @@ public class NotificationService
         return true;
     }
 
-    /// <summary>
-    /// ENG-09: shënon të gjitha njoftimet e përdoruesit si të lexuara.
-    /// </summary>
-    /// <returns>Sa njoftime u shënuan.</returns>
     public async Task<int> MarkAllReadAsync(int userId, CancellationToken ct = default)
     {
         var unread = await _db.Notifications.Where(n => n.UserId == userId && !n.IsRead).ToListAsync(ct);

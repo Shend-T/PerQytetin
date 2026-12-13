@@ -18,10 +18,6 @@ public class SubscriptionService
         _reportCatalog = reportCatalog;
     }
 
-    /// <summary>
-    /// ENG-02: abonimi manual në një raport publik. Idempotent.
-    /// </summary>
-    /// <returns>false kur raporti nuk ekziston ose nuk është publik (→ 404 ReportNotFound).</returns>
     public async Task<bool> SubscribeAsync(int userId, int reportId, CancellationToken ct = default)
     {
         if (!await _reportCatalog.IsPublicAsync(reportId, ct))
@@ -34,10 +30,7 @@ public class SubscriptionService
         return true;
     }
 
-    /// <summary>
-    /// ENG-01: siguron që ekziston një abonim për (user, report). Idempotent.
-    /// Përdoret nga ReportSubmittedHandler, prandaj NUK thërret SaveChangesAsync.
-    /// </summary>
+    // Pa SaveChangesAsync – thirret nga ReportSubmittedHandler.
     public async Task EnsureSubscribedAsync(int userId, int reportId, CancellationToken ct = default)
     {
         var exists =
@@ -50,9 +43,6 @@ public class SubscriptionService
         }
     }
 
-    /// <summary>
-    /// ENG-03: çabonimi. Idempotent; njoftimet ekzistuese mbeten.
-    /// </summary>
     public async Task UnsubscribeAsync(int userId, int reportId, CancellationToken ct = default)
     {
         var subscription = await _db.Subscriptions.FirstOrDefaultAsync(
@@ -69,9 +59,6 @@ public class SubscriptionService
         await _db.SaveChangesAsync(ct);
     }
 
-    /// <summary>
-    /// ENG-04: abonimet e përdoruesit, më të rejat në fillim, 20 për faqe.
-    /// </summary>
     public async Task<PagedResult<SubscriptionDto>> GetForUserAsync(
         int userId,
         int page,

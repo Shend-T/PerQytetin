@@ -7,8 +7,6 @@ public class DomainEventDispatcher : IDomainEventDispatcher
 {
     private readonly IServiceProvider _services;
 
-    // IServiceProvider këtu është provider-i i scope-it aktual, prandaj vëzhguesit
-    // marrin të njëjtin AppDbContext si publikuesi.
     public DomainEventDispatcher(IServiceProvider services)
     {
         _services = services;
