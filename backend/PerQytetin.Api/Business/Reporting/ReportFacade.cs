@@ -51,4 +51,14 @@ public class ReportFacade : IReportFacade
 
     public Task<IReadOnlyList<CategoryCount>> GetCountsByCategoryAsync(CancellationToken ct = default) =>
         _reportCatalog.GetCountsByCategoryAsync(ct);
+    public Task<ReportSnapshot?> FindReportAsync(int reportId, CancellationToken ct) =>
+        _reportCatalog.FindReportAsync(reportId, ct);
+
+    public Task SetStatusAsync(int reportId, ReportStatus status, CancellationToken ct) =>
+        _reportCatalog.SetStatusAsync(reportId, status, ct);
+
+    public Task<PagedResponse<ReportSummary>> GetReportsByStatusAsync(
+        IReadOnlyCollection<ReportStatus> statuses, int? categoryId, int page, int pageSize,
+        CancellationToken ct
+    ) => _reportCatalog.GetReportsByStatusAsync(statuses, categoryId, page, pageSize, ct);
 }
