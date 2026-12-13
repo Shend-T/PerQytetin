@@ -21,6 +21,8 @@ public class AppDbContext : IdentityDbContext<ApplicationUser, IdentityRole<int>
 
     // Raportimi & Publikimi (Reporting)
     public DbSet<Report> Reports => Set<Report>();
+    public DbSet<Category> Categories => Set<Category>();
+    public DbSet<ReportPhoto> ReportPhotos => Set<ReportPhoto>();
 
     // Abonimet & Agregimi (Engagement)
     public DbSet<Subscription> Subscriptions => Set<Subscription>();
@@ -29,6 +31,14 @@ public class AppDbContext : IdentityDbContext<ApplicationUser, IdentityRole<int>
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
+
+        modelBuilder.Entity<ApplicationUser>(b =>
+        {
+            b.HasOne(u => u.Department)
+                .WithMany()
+                .HasForeignKey(u => u.DepartmentId)
+                .OnDelete(DeleteBehavior.SetNull);
+        });
 
         modelBuilder.Entity<Department>(b =>
         {
@@ -57,6 +67,8 @@ public class AppDbContext : IdentityDbContext<ApplicationUser, IdentityRole<int>
                 .WithMany(u => u.Assignments)
                 .HasForeignKey(x => x.AssignedToUserId)
                 .OnDelete(DeleteBehavior.Restrict);
+
+            b.HasIndex(x => x.AssignedToUserId);
 
             b.HasIndex(x => x.ReportId).HasFilter("\"IsActive\" = true").IsUnique();
         });
@@ -135,13 +147,56 @@ public class AppDbContext : IdentityDbContext<ApplicationUser, IdentityRole<int>
                 .OnDelete(DeleteBehavior.Cascade);
 
             // lista e njoftimeve dhe numri i te palexuarave
-            b.HasIndex(x => new { x.UserId, x.IsRead, x.CreatedAt });
+            b.HasIndex(x => new
+            {
+                x.UserId,
+                x.IsRead,
+                x.CreatedAt,
+            });
         });
 
         modelBuilder.Entity<Report>(r =>
         {
             r.ToTable("reports");
             r.HasKey(x => x.Id);
+            r.Property(x => x.ReferenceCode).IsRequired().HasMaxLength(50);
+            r.Property(x => x.Title).IsRequired().HasMaxLength(200);
+            r.Property(x => x.Description).IsRequired().HasMaxLength(4000);
+
+            r.HasOne(x => x.Citizen)
+                .WithMany(u => u.Reports)
+                .HasForeignKey(x => x.CitizenId)
+                .OnDelete(DeleteBehavior.Restrict);
+            r.HasOne(x => x.Category)
+                .WithMany(c => c.Reports)
+                .HasForeignKey(x => x.CategoryId)
+                .OnDelete(DeleteBehavior.Restrict);
+            r.HasOne(x => x.Photo)
+                .WithOne(p => p.Report)
+                .HasForeignKey<ReportPhoto>(p => p.ReportId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            r.HasIndex(x => x.ReferenceCode).IsUnique();
+            r.HasIndex(x => new { x.CategoryId, x.Status });
+            r.HasIndex(x => x.CreatedAt);
+        });
+
+        modelBuilder.Entity<Category>(c =>
+        {
+            c.ToTable("categories");
+            c.HasKey(x => x.Id);
+            c.Property(x => x.Name).IsRequired().HasMaxLength(100);
+            c.Property(x => x.Description).IsRequired().HasMaxLength(500);
+            c.HasIndex(x => x.Name).IsUnique();
+        });
+
+        modelBuilder.Entity<ReportPhoto>(p =>
+        {
+            p.ToTable("report_photos");
+            p.HasKey(x => x.Id);
+            p.Property(x => x.FileUrl).IsRequired().HasMaxLength(500);
+            p.Property(x => x.ContentType).IsRequired().HasMaxLength(100);
+            p.HasIndex(x => x.ReportId).IsUnique();
         });
     }
 }

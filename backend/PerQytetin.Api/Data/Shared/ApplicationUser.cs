@@ -16,4 +16,7 @@ public class ApplicationUser : IdentityUser<int>
     public ICollection<Subscription> Subscriptions { get; set; } = new List<Subscription>();
 
     public ICollection<Notification> Notifications { get; set; } = new List<Notification>();
+
+    public int? DepartmentId { get; set; }
+    public Department? Department { get; set; }
 }
