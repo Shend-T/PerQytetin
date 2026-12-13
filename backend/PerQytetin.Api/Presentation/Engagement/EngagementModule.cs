@@ -1,6 +1,4 @@
-using Microsoft.Extensions.DependencyInjection.Extensions;
 using PerQytetin.Api.Business.Engagement;
-using PerQytetin.Api.Business.Engagement.Contracts;
 using PerQytetin.Api.Business.Engagement.Handlers;
 using PerQytetin.Api.Business.Shared.Events;
 
@@ -19,10 +17,6 @@ public static class EngagementModule
 
         services.AddScoped<IDomainEventHandler<ReportSubmitted>, ReportSubmittedHandler>();
         services.AddScoped<IDomainEventHandler<ReportStatusChanged>, ReportStatusChangedHandler>();
-
-        // TryAdd: zëvendësohen kur Raportimi/Shqyrtimi regjistrojnë implementimet e tyre.
-        services.TryAddScoped<IReportCatalog, PendingReportCatalog>();
-        services.TryAddScoped<IOperationsMetrics, PendingOperationsMetrics>();
 
         return services;
     }
