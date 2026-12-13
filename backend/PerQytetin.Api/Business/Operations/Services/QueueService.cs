@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using PerQytetin.Api.Business.Engagement.Contracts;
 using PerQytetin.Api.Data;
 using PerQytetin.Api.Data.Shared;
 using PerQytetin.Api.DTOs.Operations;
@@ -17,11 +18,11 @@ public class QueueService : IQueueService
         ReportStatus.InReview,
     ];
 
-    private readonly AppDbContext _db;
+    private readonly IReportCatalog _reports;
 
-    public QueueService(AppDbContext db)
+    public QueueService(IReportCatalog report)
     {
-        _db = db;
+        _reports = report;
     }
 
     public async Task<PagedResponse<QueueItemResponse>> GetQueueAsync(
@@ -34,37 +35,37 @@ public class QueueService : IQueueService
     {
         if (status is not null && !QueueStatuses.Contains(status.Value))
             throw new BusinessRuleException(
-                "Rrjedha pranon vetem statuset 'Submitted' ose 'InReview'."
+                "Rradha pranon vetem statuset 'Submitted' ose 'InReview'."
             );
 
         page = Math.Max(page, 1);
         pageSize = Math.Clamp(pageSize, 1, MaxPageSize);
 
-        var query = _db.Reports.AsNoTracking().Where(r => QueueStatuses.Contains(r.Status));
+        var statuses = status is null ? QueueStatuses : [status.Value];
+        var result = await _reports.GetReportsByStatusAsync(
+            statuses,
+            categoryId,
+            page,
+            pageSize,
+            ct
+        );
 
-        if (status is not null)
-            query = query.Where(r => r.Status == status.Value);
-
-        if (categoryId is not null)
-            query = query.Where(r => r.CategoryId == categoryId.Value);
-
-        var totalCount = await query.CountAsync(ct);
-
-        var items = await query
-            .OrderBy(r => r.CreatedAt)
-            .ThenBy(r => r.Id)
-            .Skip((page - 1) * pageSize)
-            .Take(pageSize)
-            .Select(r => new QueueItemResponse(
+        var items = result
+            .Items.Select(r => new QueueItemResponse(
                 r.Id,
                 r.ReferenceCode,
                 r.Title,
-                r.Category.Name,
+                r.CategoryName,
                 r.Status,
                 r.CreatedAt
             ))
-            .ToListAsync(ct);
+            .ToList();
 
-        return new PagedResponse<QueueItemResponse>(items, page, pageSize, totalCount);
+        return new PagedResponse<QueueItemResponse>(
+            items,
+            result.Page,
+            result.PageSize,
+            result.TotalCount
+        );
     }
 }

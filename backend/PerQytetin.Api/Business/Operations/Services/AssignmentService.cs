@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using PerQytetin.Api.Business.Engagement.Contracts;
 using PerQytetin.Api.Data;
 using PerQytetin.Api.Data.Operations;
 using PerQytetin.Api.Data.Shared;
@@ -14,16 +15,19 @@ public class AssignmentService : IAssignmentService
     private readonly AppDbContext _context;
     private readonly UserManager<ApplicationUser> _userManager;
     private readonly StatusChangeService _statusChanges;
+    private readonly IReportCatalog _reports;
 
     public AssignmentService(
         AppDbContext context,
         UserManager<ApplicationUser> userManager,
-        StatusChangeService statusPolicy
+        StatusChangeService statusPolicy,
+        IReportCatalog reports
     )
     {
         _context = context;
         _userManager = userManager;
         _statusChanges = statusPolicy;
+        _reports = reports;
     }
 
     public async Task<AssignmentResponse> AssignAsync(
@@ -32,7 +36,7 @@ public class AssignmentService : IAssignmentService
         CancellationToken ct
     )
     {
-        var report = await _context.Reports.FirstOrDefaultAsync(r => r.Id == request.ReportId, ct);
+        var report = await _reports.FindReportAsync(request.ReportId, ct);
 
         if (report is null)
             throw new NotFoundException("Raporti nuk u gjet.");
@@ -116,7 +120,7 @@ public class AssignmentService : IAssignmentService
     )
     {
         var report =
-            await _context.Reports.FirstOrDefaultAsync(r => r.Id == reportId, ct)
+            await _reports.FindReportAsync(reportId, ct)
             ?? throw new NotFoundException("Raporti nuk u gjet.");
 
         if (report.Status is not (ReportStatus.Assigned or ReportStatus.InProgress))
