@@ -97,7 +97,7 @@ cdo anëtar është përgjegjës për modulin e tij në të gjitha shtresat e pr
 | --------------- | --------------------- | ----------------- |
 | Andre Rasi      | Raportimi & Publikimi | ...               |
 | Shend Tytynxhiu | Shqyrtimi & Zgjidhja  | ...               |
-| Ekloan Kalludra | Abonimet & Agregimi   | ...               |
+| Ekloan Kalludra | Abonimet & Agregimi   | **Paketat:** `Presentation/Engagement`, `Business/Engagement`, `Business/Engagement/Handlers`, `Data/Engagement`, `Business/Shared/Events`<br>**Klasat:** `SubscriptionEndpoints`, `NotificationEndpoints`, `DashboardEndpoints`, `EngagementFacade`, `SubscriptionService`, `NotificationService`, `DashboardService`, `ReportSubmittedHandler`, `ReportStatusChangedHandler`, `DomainEventDispatcher`, `Subscription`, `Notification`<br>**Tjera:** CI (GitHub Actions), Vite proxy |
 
 Autentikimi, struktura e bazës të dhënave, etj, janë përgjegjësi të cdo anëtari.
 
