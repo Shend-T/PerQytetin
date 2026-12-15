@@ -1,7 +1,7 @@
 :root {
   --primary: #7300f2;
   --primary-dark: #5a00c0;
-  font-family: system-ui, sans-serif;
+  font-family: "Ubuntu", sans-serif;
   color: #222222;
   background: #f6f4fb;
 }
