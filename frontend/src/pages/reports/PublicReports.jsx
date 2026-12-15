@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { api } from "../../api";
 import "./Reports.css";
 
@@ -112,7 +112,7 @@ export default function PublicReports() {
             {data.items.map((report) => (
               <li key={report.id} className="report-card">
                 <article>
-                  <h2>{report.title}</h2>
+                  <h2><Link to={`/reports/${report.referenceCode}`}>{report.title}</Link></h2>
                   <p className="report-meta">{report.referenceCode}</p>
                   <p>Kategoria: {report.categoryName}</p>
                   <p>Statusi: {statusLabels[report.status] || report.status}</p>

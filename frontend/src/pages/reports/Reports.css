@@ -91,3 +91,40 @@
   gap: 1rem;
   margin-top: 1.5rem;
 }
+
+.report-details {
+  background: #fff;
+  border-radius: 8px;
+  box-shadow: 0 2px 12px rgb(0 0 0 / 8%);
+  margin-top: 2rem;
+}
+
+.report-details dl {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.report-details dl div {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.report-details dt {
+  font-weight: bold;
+}
+
+.report-details dd {
+  margin: 0;
+}
+
+.report-description {
+  white-space: pre-wrap;
+}
+
+.report-photo {
+  display: block;
+  max-width: 100%;
+  max-height: 400px;
+  border-radius: 6px;
+  object-fit: contain;
+}
