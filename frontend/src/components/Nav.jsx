@@ -7,6 +7,7 @@ export default function Nav() {
   return (
     <nav className="main-nav" aria-label="Main navigation">
       <Link to="/">PerQytetin</Link>
+      <Link to="/reports">Raportet</Link>
       {user?.roles?.includes("Citizen") && <Link to="/reports/new">Dorëzo raport</Link>}
       {!user && (
         <>
