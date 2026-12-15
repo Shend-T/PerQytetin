@@ -1,0 +1,9 @@
+.center {
+  text-align: center;
+  margin-top: 15vh;
+}
+.links {
+  display: flex;
+  gap: 1rem;
+  justify-content: center;
+}
