@@ -6,6 +6,8 @@ public interface IEngagementFacade
 
     Task UnsubscribeAsync(int userId, int reportId, CancellationToken ct = default);
 
+    Task<bool> IsSubscribedAsync(int userId, int reportId, CancellationToken ct = default);
+
     Task<PagedResult<SubscriptionDto>> GetMySubscriptionsAsync(int userId, int page, CancellationToken ct = default);
 
     Task<PagedResult<NotificationDto>> GetMyNotificationsAsync(int userId, int page, CancellationToken ct = default);
@@ -41,6 +43,9 @@ public class EngagementFacade : IEngagementFacade
 
     public Task UnsubscribeAsync(int userId, int reportId, CancellationToken ct = default) =>
         _subscriptions.UnsubscribeAsync(userId, reportId, ct);
+
+    public Task<bool> IsSubscribedAsync(int userId, int reportId, CancellationToken ct = default) =>
+        _subscriptions.IsSubscribedAsync(userId, reportId, ct);
 
     public Task<PagedResult<SubscriptionDto>> GetMySubscriptionsAsync(
         int userId,

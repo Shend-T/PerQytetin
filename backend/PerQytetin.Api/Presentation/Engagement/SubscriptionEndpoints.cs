@@ -11,6 +11,7 @@ public static class SubscriptionEndpoints
 
         group.MapPost("/reports/{reportId:int}/subscription", SubscribeAsync);
         group.MapDelete("/reports/{reportId:int}/subscription", UnsubscribeAsync);
+        group.MapGet("/reports/{reportId:int}/subscription", GetSubscriptionStatusAsync);
         group.MapGet("/subscriptions", GetMySubscriptionsAsync);
 
         return app;
@@ -47,6 +48,21 @@ public static class SubscriptionEndpoints
 
         await facade.UnsubscribeAsync(userId, reportId, ct);
         return Results.NoContent();
+    }
+
+    private static async Task<IResult> GetSubscriptionStatusAsync(
+        int reportId,
+        ClaimsPrincipal user,
+        IEngagementFacade facade,
+        CancellationToken ct
+    )
+    {
+        if (user.GetUserId() is not int userId)
+        {
+            return Results.Unauthorized();
+        }
+
+        return Results.Ok(new { subscribed = await facade.IsSubscribedAsync(userId, reportId, ct) });
     }
 
     private static async Task<IResult> GetMySubscriptionsAsync(

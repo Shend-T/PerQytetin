@@ -24,6 +24,21 @@ public class SubscriptionServiceTests
     }
 
     [Fact]
+    public async Task IsSubscribed_TrueOnlyForTheSubscribedUser()
+    {
+        await using var db = TestDb.Create();
+        var catalog = new FakeReportCatalog();
+        catalog.PublicReportIds.Add(1);
+        var service = new SubscriptionService(db, catalog);
+
+        await service.SubscribeAsync(userId: 10, reportId: 1);
+
+        Assert.True(await service.IsSubscribedAsync(10, 1));
+        Assert.False(await service.IsSubscribedAsync(11, 1));
+        Assert.False(await service.IsSubscribedAsync(10, 2));
+    }
+
+    [Fact]
     public async Task Subscribe_NotPublicReport_ReturnsFalse_AndCreatesNothing()
     {
         await using var db = TestDb.Create();

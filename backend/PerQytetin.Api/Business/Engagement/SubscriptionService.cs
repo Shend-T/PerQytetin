@@ -43,6 +43,9 @@ public class SubscriptionService
         }
     }
 
+    public Task<bool> IsSubscribedAsync(int userId, int reportId, CancellationToken ct = default) =>
+        _db.Subscriptions.AnyAsync(s => s.UserId == userId && s.ReportId == reportId, ct);
+
     public async Task UnsubscribeAsync(int userId, int reportId, CancellationToken ct = default)
     {
         var subscription = await _db.Subscriptions.FirstOrDefaultAsync(
