@@ -75,7 +75,13 @@ public class SubscriptionService
             .ThenByDescending(s => s.Id)
             .Skip((page - 1) * PageSize)
             .Take(PageSize)
-            .Select(s => new SubscriptionDto(s.ReportId, s.Report.Status, s.CreatedAt))
+            .Select(s => new SubscriptionDto(
+                s.ReportId,
+                s.Report.ReferenceCode,
+                s.Report.Title,
+                s.Report.Status,
+                s.CreatedAt
+            ))
             .ToListAsync(ct);
 
         return new PagedResult<SubscriptionDto>(items, page, PageSize, total);

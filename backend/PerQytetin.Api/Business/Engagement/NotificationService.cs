@@ -90,7 +90,15 @@ public class NotificationService
             .ThenByDescending(n => n.Id)
             .Skip((page - 1) * PageSize)
             .Take(PageSize)
-            .Select(n => new NotificationDto(n.Id, n.ReportId, n.Type, n.Message, n.IsRead, n.CreatedAt))
+            .Select(n => new NotificationDto(
+                n.Id,
+                n.ReportId,
+                n.Report.ReferenceCode,
+                n.Type,
+                n.Message,
+                n.IsRead,
+                n.CreatedAt
+            ))
             .ToListAsync(ct);
 
         return new PagedResult<NotificationDto>(items, page, PageSize, total);

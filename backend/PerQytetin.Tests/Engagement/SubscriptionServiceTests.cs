@@ -53,7 +53,7 @@ public class SubscriptionServiceTests
     public async Task GetForUser_ReturnsOnlyOwn_WithReportStatus()
     {
         await using var db = TestDb.Create();
-        db.Reports.Add(new Report { Id = 1, Status = ReportStatus.InReview });
+        db.Reports.Add(new Report { Id = 1, ReferenceCode = "PQ-0001", Title = "Gropë", Status = ReportStatus.InReview });
         db.Reports.Add(new Report { Id = 2, Status = ReportStatus.Resolved });
         db.Subscriptions.AddRange(
             new Subscription { UserId = 10, ReportId = 1 },
@@ -66,6 +66,8 @@ public class SubscriptionServiceTests
         var item = Assert.Single(result.Items);
         Assert.Equal(1, item.ReportId);
         Assert.Equal(ReportStatus.InReview, item.ReportStatus);
+        Assert.Equal("PQ-0001", item.ReportReferenceCode);
+        Assert.Equal("Gropë", item.ReportTitle);
     }
 
     [Fact]
