@@ -3,7 +3,7 @@ using PerQytetin.Api.Business.Engagement.Contracts;
 using PerQytetin.Api.Data;
 using PerQytetin.Api.Data.Shared;
 
-namespace PerQytetin.Api.Business.Operations;
+namespace PerQytetin.Api.Business.Operations.Services;
 
 public class OperationsMetrics : IOperationsMetrics
 {
