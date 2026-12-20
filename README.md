@@ -1,198 +1,278 @@
 # PerQytetin
 
-**Një Platformë Raportimi të problemeve lidhur me Infrastrukturën Urbane në Kosovë**
+**Platformë për raportimin e problemeve të infrastrukturës urbane në Kosovë**
 
-PerQytetin është një aplikacion "full-stack", i projektuar për të ndihmuar qytetarët të raportojnë problemet e infrastrukturës urbane dhe për t'i mundësuar stafit të ministrisë së infrastrukturës që t'i shqyrtojnë, ndjek dhe t'i zgjidh ato.
+PerQytetin është një aplikacion "full-stack" që u mundëson qytetarëve të raportojnë problemet e infrastrukturës urbane dhe stafit komunal t'i shqyrtojë, t'i caktojë, t'i ndjekë dhe t'i zgjidhë ato.
 
-Platforma synon të përmirësojë komunikimin midis qytetarëve dhe ministrisë së infrastrukturës duke ofruar një sistem të centralizuar për raportimin e problemeve të infrastrukturës, monitorimin e progresit të tyre dhe aksesin në informacionin përkatës.
+Platforma synon të përmirësojë komunikimin mes qytetarëve dhe komunës, duke ofruar një vend të vetëm për raportimin e problemeve, ndjekjen e progresit dhe statistikat e zgjidhjes.
 
-## Vështrimi i përgjithshëm i projektit
+## Vështrimi i përgjithshëm
 
-Qytetarët mund të raportojnë probleme të tilla si ndricimi i dëmtuar i rrugëve, dëmtimi i rrugëve dhe probleme të tjera të infrastrukturës urbane. Stafi mund të shqyrtojë raportet hyrëse, t'ua caktojë ato departamenteve përkatëse dhe të menaxhojë zgjidhjen e tyre.
+Qytetarët mund të raportojnë probleme si ndriçimi i dëmtuar, rrugët e dëmtuara ose probleme të tjera të infrastrukturës. Stafi komunal shqyrton raportet hyrëse, ua cakton departamenteve dhe punonjësve përkatës dhe menaxhon zgjidhjen e tyre.
 
-Platforma gjithashtu ofron njoftime për qytetarët e interesuar dhe një panel kontrolli që ofron një pasqyrë të përgjithshme të problemeve të raportuara dhe progresit të zgjidhjes së tyre.
+Qytetarët e abonuar marrin njoftime brenda aplikacionit, ndërsa paneli (dashboard) jep një pasqyrë të raporteve dhe të progresit të zgjidhjes.
 
 ### Rrjedha e përgjithshme
 
-1. Një qytetar poston një problem me infrastrukturën.
-2. Stafi shqyrton raportin e paraqitur.
-3. Raporti i caktohet departamentit dhe anëtarit përkatës.
-4. Stafi punon mbi cështjen e raportuar dhe përditëson statusin e saj.
-5. Qytetarët marrin njoftime në lidhje me ndryshimet e statusit.
-6. Menaxhmenti mund të monitorojë raportet dhe statistikat e zgjidhjes përmes një paneli kontrolli.
+1. Qytetari dorëzon një raport për një problem të infrastrukturës.
+2. Stafi e merr raportin nga radha e shqyrtimit dhe e shqyrton.
+3. Raporti i caktohet një departamenti dhe një anëtari të stafit të atij departamenti.
+4. Stafi punon mbi problemin dhe përditëson statusin e raportit.
+5. Qytetarët e abonuar marrin njoftim për çdo ndryshim statusi.
+6. Menaxhmenti ndjek raportet dhe statistikat përmes panelit.
 
-## Vecoritë (Features)
+## Veçoritë
 
-### Vecoritë e Qytetarit
+### Qytetari
 
-- Regjistrim dhe autentikim
-- Dorëzon raportet e infrastrukturës me përshkrime, kategori, vendndodhje dhe fotografi.
-- Shfleton publikimet tjera.
-- Filtro publikime në bazë të kategorisë dhe statusit.
-- Abonim për raportet dhe merr njoftime brenda aplikacionit.
+- Regjistrim dhe autentikim.
+- Dorëzon raporte me titull, përshkrim, kategori dhe fotografi.
+- Shfleton raportet publike dhe i filtron sipas kategorisë dhe statusit.
+- Sheh detajet e një raporti dhe ndjek raportet e veta.
+- Abonohet në raporte dhe merr njoftime brenda aplikacionit.
 
-### Vecoritë e stafit të ministrisë së infrastruktures
+### Stafi komunal
 
-- Qasje në një list të raporteve komunale.
-- Rishikimi dhe refuzimi i raportet e paraqitura.
-- Cakton qështje në departamentet adekuate
-- Përditëson statuset e raporteve përmes tranzicioneve të kontrolluara.
-- Shiko historinë e problemeve.
-- Shton shënime të brendshme të punës.
+- Radha e raporteve për shqyrtim (`Submitted` dhe `InReview`), me filtrim dhe faqosje.
+- Shqyrtimi dhe refuzimi i raporteve.
+- Caktimi i raporteve te departamentet dhe stafi, si dhe ricaktimi.
+- Ndryshimi i statusit vetëm përmes tranzicioneve të lejuara.
+- Historiku i statuseve dhe i caktimeve për çdo raport.
+- Shënime të brendshme pune.
+
+### Administratori
+
+- Gjithçka që mund të bëjë stafi, në çdo departament.
+- Krijimi i departamenteve dhe shikimi i listës së përdoruesve.
+- Kalimi i një raporti në departament tjetër.
 
 ### Paneli (Dashboard)
 
-- Shfaq raportet e grupuara sipas statusit.
-- Shfaq raportet e grupuara sipas kategorisë.
-- Monitoron kohën mesatare të zgjidhjes së raporteve.
+- Raportet e grupuara sipas statusit.
+- Raportet e grupuara sipas kategorisë.
+- Koha mesatare e zgjidhjes së raporteve.
 
-## Jeta e Publikimeve
+## Cikli jetësor i raportit
 
-Raportet (Publikimet) ndjekin një cikël jetësor të kontrolluar:
+Raportet ndjekin një cikël jetësor të kontrolluar:
 
-`Submitted → InRevieë → Assigned → InProgress → Resolved`
+`Submitted -> InReview -> Assigned -> InProgress -> Resolved`
 
-Publikimet mund të refuzohen edhe gjatë fazave fillestare të shqyrtimit.
+| Nga          | Në                       |
+| ------------ | ------------------------ |
+| `Submitted`  | `InReview`, `Rejected`   |
+| `InReview`   | `Assigned`, `Rejected`   |
+| `Assigned`   | `InProgress`, `Rejected` |
+| `InProgress` | `Resolved`               |
 
-cdo tranzicion i suksesshëm i statusit regjistrohet në historikun e publikimit. Përdoruesit e abonuar marrin një njoftim brenda aplikacionit kur ndryshon statusi i një publikimi.
+- `Resolved` dhe `Rejected` janë statuse finale.
+- `Assigned` vendoset vetëm përmes caktimit të raportit.
+- Çdo tranzicion tjetër refuzohet me `409 Conflict`.
+- Çdo tranzicion i suksesshëm regjistrohet në historikun e raportit dhe u dërgon njoftim abonentëve.
 
 ## Arkitektura
 
-PerQytetin ndjek një arkitekturë **Layered Modular Monolith**.
+PerQytetin ndjek një arkitekturë **Layered Modular Monolith**: një aplikacion i vetëm, i ndarë në tre module funksionale dhe në tre shtresa.
 
-Aplikacioni është i ndarë në tre (3) module funksionale.
+### Shtresat
 
-### Shtresat e Arkitekturës
+- **Presentation:** frontend-i React dhe endpoint-et ASP.NET Core Minimal API.
+- **Business:** fasadat e moduleve, shërbimet, rregullat e biznesit dhe trajtimi i ngjarjeve.
+- **Data:** entitetet dhe aksesi në bazën e të dhënave me Entity Framework Core.
 
-- **Presentation Layer:** React 'frontend' dhe ASP.NET Core API endpoints.
-- **Business Layer:** Application facades, domain services, business rules, and event handling (ide skam qysh me përshkru qëto anglisht).
-- **Data Layer:** Entity Frameëork Core dhe aksesi në bazën e të dhënave.
+Rrjedha e varësive: `Presentation -> Business -> Data`
 
-Rrjedha e punës ështe:
+**MVC (Model-View-Controller) nuk përdoret.**
 
-`Presentation → Business → Data`
+### Paternat e dizajnit
 
-**MVC (Model-Vieë-Controller) nuk është përdorur.**
+- **Facade:** çdo modul ka një pikë të vetme hyrjeje (`ReportFacade`, `OperationsFacade`, `EngagementFacade`).
+- **Observer:** modulet lëshojnë ngjarje domeni (`ReportSubmitted`, `ReportStatusChanged`) përmes `IDomainEventDispatcher`, dhe trajtuesit e modulit Abonimet & Agregimi krijojnë njoftimet pa e lidhur atë ngushtë me modulet e tjera.
 
-### Paternat e Dizajnit
+### Komunikimi mes moduleve
 
-Arkitektura përshfinë paternat e dizajnit:
+Modulet nuk përdorin klasat e njëri-tjetrit drejtpërdrejt. Ato komunikojnë përmes kontratave:
 
-- **Facade:** Ofron pika hyrjeje të thjeshtuara në secilin modul funksional.
-- **Observer:** Lejon që trajtuesit e njoftimeve të reagojnë ndaj ngjarjeve të domenit pa e lidhur ngushtë modulin e Angazhimit me modulet e Raportimit dhe Operacioneve.
+- `IReportCatalog` (implementuar nga moduli Raportimi): leximi dhe ndryshimi i statusit të raporteve.
+- `IOperationsMetrics` (implementuar nga moduli Shqyrtimi): metrikat për panelin.
+- Ngjarjet e domenit në `Business/Shared/Events`.
 
-## Modulet funksionale (të shënuara anglisht)
+## Modulet dhe përgjegjësitë
 
-| Module                | Përgjegjësitë                                                                                                                    | Përgjegjës      |
-| --------------------- | -------------------------------------------------------------------------------------------------------------------------------- | --------------- |
-| Raportimi & Publikimi | Dorëzimi i raporteve, menaxhimi i kategorive, raportet publike, kërkimi, dhe detajet e raporteve.                                | Andre Rasi      |
-| Shqyrtimi & Zgjidhja  | Rishikimi i raportit, refuzimi, caktimi, tranzicionet e statusit, historiku i statusit, shënimet e punës dhe metrikat operative. | Shend Tytynxhiu |
-| Abonimet & Agregimi   | Abonimet, gjenerimi i notifikimeve, agregimi i panelit (dashboard-it)                                                            | Ekloan Kalludra |
+| Moduli                | Përgjegjësitë                                                                                                                                    | Përgjegjës      |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ | --------------- |
+| Raportimi & Publikimi | Dorëzimi i raporteve, kategoritë, fotografitë, raportet publike, filtrimi dhe detajet e raporteve.                                               | Andre Rasi      |
+| Shqyrtimi & Zgjidhja  | Radha e shqyrtimit, refuzimi, caktimi dhe ricaktimi, tranzicionet dhe historiku i statusit, departamentet, shënimet e punës, metrikat operative. | Shend Tytynxhiu |
+| Abonimet & Agregimi   | Abonimet, njoftimet dhe agregimi i panelit (dashboard).                                                                                          | Ekloan Kalludra |
 
-### Përgjegjësitë e ekipës
+Çdo anëtar është përgjegjës për modulin e vet në të gjitha shtresat: prezantimi, biznesi dhe të dhënat.
 
-cdo anëtar është përgjegjës për modulin e tij në të gjitha shtresat e prezantimit, biznesit dhe të dhënave.
+### Paketat dhe klasat sipas anëtarit
 
-| Emri            | Moduli                | Përgjegjësi tjera |
-| --------------- | --------------------- | ----------------- |
-| Andre Rasi      | Raportimi & Publikimi | ...               |
-| Shend Tytynxhiu | Shqyrtimi & Zgjidhja  | ...               |
-| Ekloan Kalludra | Abonimet & Agregimi   | **Paketat:** `Presentation/Engagement`, `Business/Engagement`, `Business/Engagement/Handlers`, `Data/Engagement`, `Business/Shared/Events`<br>**Klasat:** `SubscriptionEndpoints`, `NotificationEndpoints`, `DashboardEndpoints`, `EngagementFacade`, `SubscriptionService`, `NotificationService`, `DashboardService`, `ReportSubmittedHandler`, `ReportStatusChangedHandler`, `DomainEventDispatcher`, `Subscription`, `Notification`<br>**Tjera:** CI (GitHub Actions), Vite proxy |
+| Anëtari         | Paketat (namespace nën `PerQytetin.Api`)                                                                                                                                                                 | Klasat kryesore                                                                                                                                                                                                                                                                                                                                                             |
+| --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Andre Rasi      | `Presentation.Reporting`, `Business.Reporting`, `Data.Reporting`, `DTOs.Reporting`, `Mappings`                                                                                                           | `ReportEndpoints`, `ReportPhotoEndpoints`, `CategoryEndpoints`, `IReportFacade`, `ReportFacade`, `ReportService`, `ReportCatalog`, `ReportPhotoService`, `CategoryService`, `Report`, `ReportPhoto`, `Category`, `PhotoStorage`, `ReportMappings`, `ReportPhotoMappings`                                                                                                    |
+| Shend Tytynxhiu | `Presentation.Operations`, `Business.Operations`, `Business.Operations.Services`, `Business.Operations.Policies`, `Data.Operations`, `Data.Operations.Seeders`, `DTOs.Operations`, `Mappings.Operations` | `QueueEndpoints`, `StatusEndpoints`, `AssignmentEndpoints`, `DepartmentEndpoints`, `WorkNoteEndpoints`, `IOperationsFacade`, `OperationsFacade`, `StatusService`, `StatusChangeService`, `StatusTransitionPolicy`, `AssignmentService`, `QueueService`, `DepartmentService`, `WorkNoteService`, `OperationsMetrics`, `Department`, `Assignment`, `StatusChange`, `WorkNote` |
+| Ekloan Kalludra | `Presentation.Engagement`, `Business.Engagement`, `Business.Engagement.Contracts`, `Business.Engagement.Handlers`, `Data.Engagement`                                                                     | `NotificationEndpoints`, `SubscriptionEndpoints`, `DashboardEndpoints`, `EngagementModule`, `EngagementFacade`, `SubscriptionService`, `NotificationService`, `DashboardService`, `IReportCatalog`, `IOperationsMetrics`, `ReportSubmittedHandler`, `ReportStatusChangedHandler`, `Subscription`, `Notification`, `NotificationType`                                        |
 
-Autentikimi, struktura e bazës të dhënave, etj, janë përgjegjësi të cdo anëtari.
+Kodi i përbashkët (autentikimi, përdoruesit, ngjarjet, përjashtimet dhe middleware-i) ndodhet në `Presentation.Shared`, `Business.Shared`, `Data.Shared`, `DTOs.Shared`, `Exceptions` dhe `Middleware`, dhe është përgjegjësi e të gjithë anëtarëve.
 
-## Teknologjitë e Përdorura (Tech Stack)
+## API
+
+| Moduli      | Rrugët kryesore                                                                                      |
+| ----------- | ---------------------------------------------------------------------------------------------------- |
+| Autentikimi | `/api/auth`, `/api/users` (vetëm Admin)                                                              |
+| Raportimi   | `/api/reports`, `/api/my-reports`, `/api/categories`, `/api/report-photos`                           |
+| Shqyrtimi   | `/api/queue`, `/api/status`, `/api/assignments`, `/api/departments`, `/api/work-notes`               |
+| Abonimet    | `/api/reports/{reportId}/subscription`, `/api/subscriptions`, `/api/notifications`, `/api/dashboard` |
+
+Autentikimi bëhet me cookie të ASP.NET Core Identity. Rolet janë `Citizen`, `Staff` dhe `Admin`. Gabimet kthehen nga `ExceptionHandlingMiddleware`: `400` për rregull biznesi, `403` për mungesë autorizimi, `404` kur nuk gjendet, `409` për tranzicion të palejuar.
+
+## Teknologjitë
 
 ### Backend
 
-- ASP.NET Core ëeb API
+- C# dhe .NET 10
 - ASP.NET Core Minimal APIs
-- C#
-- Entity Frameëork Core
-- Npgsql
-- PostgreSQL
+- Entity Framework Core 10 me Npgsql
+- PostgreSQL 16 (përmes Docker Compose)
 - ASP.NET Core Identity
-- xUnit
-- Sëagger / OpenAPI
+- OpenAPI
+- xUnit me EF Core InMemory për testet
 
 ### Frontend
 
-- React
+- React 19
 - JavaScript
 - Vite
 - React Router
-- React Hook Form
+- oxlint
 
-### Tjera
+### Të tjera
 
-- Git and GitHub
-- GitHub Actions
-- PlantUML / draë.io
+- Git dhe GitHub
+- GitHub Actions (build dhe teste në çdo push dhe pull request)
+- draw.io dhe Mermaid për diagramet
 
-## Struktura e 'Repository'
+## Struktura e repository-t
 
 ```text
 PerQytetin/
+├── .github/workflows/ci.yml
+├── docker-compose.yml          # PostgreSQL 16
+├── .env.example
+├── PerQytetin.slnx
 ├── docs/
-│
+│   ├── modeli_konceptual/      # Modeli konceptual i secilit anëtar
+│   ├── requirements/           # User stories
+│   ├── SAD/                    # Software Architecture Document
+│   ├── sad/                    # Pjesët e SAD-it sipas anëtarit
+│   ├── DDD/                    # Detailed Design Document
+│   ├── diagrams/               # Diagramet (Mermaid)
+│   ├── diagramet_sekuenciale/  # Diagramet sekuenciale (draw.io)
+│   ├── lifecycle/              # Cikli jetësor i raportit
+│   └── struktura_moduleve/     # Struktura e moduleve
 ├── backend/
 │   ├── PerQytetin.Api/
-│   │   ├── Presentation/
-│   │   │   ├── Reporting/
-│   │   │   ├── Operations/
-│   │   │   ├── Engagement/
-│   │   │   └── Shared/
-│   │   ├── Business/
-│   │   │   ├── Reporting/
-│   │   │   ├── Operations/
-│   │   │   ├── Engagement/
-│   │   │   └── Shared/
-│   │   └── Data/
-│   │       ├── Reporting/
-│   │       ├── Operations/
-│   │       ├── Engagement/
-│   │       └── Shared/
-│   │
-│   └── PerQytetin.Tests/
-│       ├── Reporting/
-│       ├── Operations/
-│       └── Engagement/
-│
+│   │   ├── Presentation/   {Reporting, Operations, Engagement, Shared}
+│   │   ├── Business/       {Reporting, Operations, Engagement, Shared}
+│   │   ├── Data/           {Reporting, Operations, Engagement, Shared}
+│   │   ├── DTOs/           {Reporting, Operations, Shared}
+│   │   ├── Mappings/
+│   │   ├── Exceptions/
+│   │   ├── Middleware/
+│   │   ├── Migrations/
+│   │   └── Program.cs
+│   └── PerQytetin.Tests/   {Reporting, Operations, Engagement}
 ├── frontend/
-│   └── src/
-│       ├── modules/
-│       │   ├── reporting/
-│       │   ├── operations/
-│       │   └── engagement/
-│       └── shared/
-│
-├── .gitignore
+│   ├── src/
+│   │   ├── auth/           # AuthContext
+│   │   ├── components/     # Nav
+│   │   ├── pages/          # Auth, Home, reports
+│   │   ├── api.js
+│   │   └── App.jsx
+│   └── vite.config.js      # proxy /api dhe /uploads -> localhost:5026
 └── README.md
 ```
 
-## Fushëveprimi i projektit
+## Dokumentimi
 
-Publikimi fillestar përqendrohet në rrjedhën thelbësore të punës për raportim dhe zgjidhjen e problemeve nga qytetari në bashki.
+| Dokumenti                   | Vendndodhja                                                                                    |
+| --------------------------- | ---------------------------------------------------------------------------------------------- |
+| Modeli konceptual           | `docs/modeli_konceptual/`                                                                      |
+| User stories                | `docs/requirements/`                                                                           |
+| SAD (Software Architecture) | `docs/SAD/`, `docs/sad/`                                                                       |
+| DDD (Detailed Design)       | `docs/DDD/`                                                                                    |
+| Diagramet                   | `docs/diagrams/`, `docs/diagramet_sekuenciale/`, `docs/lifecycle/`, `docs/struktura_moduleve/` |
 
-Më poshtë janë jashtë fushëveprimit të MVP-së aktuale (duke marrë parasysh kohën e limituar):
+## Ekzekutimi lokal
 
-- Notifikimet përmes Email and SMS.
-- 'Real-time' notifikime.
-- Komentet, diskutimet.
-- Zbulimi i publikimeve të dyfishta bazuar në inteligjencën artificiale
-- Kubernetes dhe microservices.
-- Integrim real.
-
-## Parakushtet
+### Parakushtet
 
 - .NET SDK 10
 - Node.js dhe npm
-- PostgreSQL
+- Docker (për PostgreSQL)
 - Git
+- Mjeti EF Core: `dotnet tool install --global dotnet-ef`
+
+### 1. Baza e të dhënave
+
+```bash
+cp .env.example .env        # vendos një fjalëkalim në POSTGRES_PASSWORD
+docker compose up -d        # PostgreSQL në portin 5433
+```
+
+### 2. Backend
+
+```bash
+cd backend/PerQytetin.Api
+dotnet user-secrets set "ConnectionStrings:Default" "Host=localhost;Port=5433;Database=perqytetin;Username=postgres;Password=<fjalekalimi>"
+dotnet ef database update
+dotnet run --launch-profile http
+```
+
+API-ja hapet në `http://localhost:5026`. Në mjedisin Development, dokumenti OpenAPI gjendet në `/openapi/v1.json`.
+
+Gjatë nisjes krijohen rolet dhe departamentet. Në Development krijohen edhe kategori, përdorues, raporte dhe shënime pune demo. Fjalëkalimi i përdoruesve demo merret nga `Seed:DemoPassword` në `appsettings.Development.json`.
+
+| Roli    | Llogaritë demo                                                        |
+| ------- | --------------------------------------------------------------------- |
+| Citizen | `citizen@perqytetin.test`, `citizen2@perqytetin.test` ... `citizen4@` |
+| Staff   | `staff@perqytetin.test` ... `staff4@` (secili në një departament)     |
+| Admin   | `admin@perqytetin.test` ... `admin4@`                                 |
+
+### 3. Frontend
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+Frontend-i hapet në `http://localhost:5173` dhe i dërgon kërkesat `/api` dhe `/uploads` te backend-i.
+
+### 4. Testet
+
+```bash
+dotnet test PerQytetin.slnx
+```
+
+Testet ekzekutohen automatikisht edhe në GitHub Actions.
+
+## Fushëveprimi
+
+Versioni aktual përqendrohet në rrjedhën kryesore: raportimi nga qytetari, shqyrtimi dhe zgjidhja nga stafi, njoftimet dhe paneli.
+
+Jashtë fushëveprimit të MVP-së (për shkak të kohës së kufizuar):
+
+- Njoftimet me email dhe SMS.
+- Njoftimet në kohë reale.
+- Komentet dhe diskutimet.
+- Zbulimi i raporteve të dyfishta me inteligjencë artificiale.
+- Kubernetes dhe microservices.
+- Integrimi me sistemet reale të komunave.
 
 ## Kontribuesit
-
-Developed by:
 
 - Shend Tytynxhiu | ID: 242573278
 - Andre Rasi | ID: 242573800
