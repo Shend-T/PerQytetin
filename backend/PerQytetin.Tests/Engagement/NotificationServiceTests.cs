@@ -4,6 +4,7 @@ using PerQytetin.Api.Business.Engagement;
 using PerQytetin.Api.Business.Shared.Events;
 using PerQytetin.Api.Data;
 using PerQytetin.Api.Data.Engagement;
+using PerQytetin.Api.Data.Reporting;
 using PerQytetin.Api.Presentation.Engagement;
 
 namespace PerQytetin.Tests.Engagement;
@@ -138,6 +139,7 @@ public class NotificationServiceTests
     public async Task GetForUser_ReturnsOnlyOwn_NewestFirst_Paged()
     {
         await using var db = TestDb.Create();
+        db.Reports.Add(new Report { Id = 1, ReferenceCode = "PQ-0001" });
         var start = DateTime.UtcNow.AddHours(-1);
         for (var i = 0; i < 25; i++)
         {
@@ -156,6 +158,7 @@ public class NotificationServiceTests
         Assert.Equal(20, page1.Items.Count);
         Assert.Equal(5, page2.Items.Count);
         Assert.Equal("n24", page1.Items[0].Message);
+        Assert.Equal("PQ-0001", page1.Items[0].ReportReferenceCode);
         Assert.DoesNotContain(page1.Items.Concat(page2.Items), n => n.Message == "tjetër");
     }
 

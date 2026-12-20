@@ -24,6 +24,21 @@ public class SubscriptionServiceTests
     }
 
     [Fact]
+    public async Task IsSubscribed_TrueOnlyForTheSubscribedUser()
+    {
+        await using var db = TestDb.Create();
+        var catalog = new FakeReportCatalog();
+        catalog.PublicReportIds.Add(1);
+        var service = new SubscriptionService(db, catalog);
+
+        await service.SubscribeAsync(userId: 10, reportId: 1);
+
+        Assert.True(await service.IsSubscribedAsync(10, 1));
+        Assert.False(await service.IsSubscribedAsync(11, 1));
+        Assert.False(await service.IsSubscribedAsync(10, 2));
+    }
+
+    [Fact]
     public async Task Subscribe_NotPublicReport_ReturnsFalse_AndCreatesNothing()
     {
         await using var db = TestDb.Create();
@@ -53,7 +68,7 @@ public class SubscriptionServiceTests
     public async Task GetForUser_ReturnsOnlyOwn_WithReportStatus()
     {
         await using var db = TestDb.Create();
-        db.Reports.Add(new Report { Id = 1, Status = ReportStatus.InReview });
+        db.Reports.Add(new Report { Id = 1, ReferenceCode = "PQ-0001", Title = "Gropë", Status = ReportStatus.InReview });
         db.Reports.Add(new Report { Id = 2, Status = ReportStatus.Resolved });
         db.Subscriptions.AddRange(
             new Subscription { UserId = 10, ReportId = 1 },
@@ -66,6 +81,8 @@ public class SubscriptionServiceTests
         var item = Assert.Single(result.Items);
         Assert.Equal(1, item.ReportId);
         Assert.Equal(ReportStatus.InReview, item.ReportStatus);
+        Assert.Equal("PQ-0001", item.ReportReferenceCode);
+        Assert.Equal("Gropë", item.ReportTitle);
     }
 
     [Fact]

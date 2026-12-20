@@ -9,6 +9,8 @@ public record PagedResult<T>(IReadOnlyList<T> Items, int Page, int PageSize, int
 
 public record SubscriptionDto(
     int ReportId,
+    string ReportReferenceCode,
+    string ReportTitle,
     [property: JsonConverter(typeof(JsonStringEnumConverter))] ReportStatus ReportStatus,
     DateTime FollowedAt
 );
@@ -16,6 +18,7 @@ public record SubscriptionDto(
 public record NotificationDto(
     int Id,
     int ReportId,
+    string ReportReferenceCode,
     [property: JsonConverter(typeof(JsonStringEnumConverter))] NotificationType Type,
     string Message,
     bool IsRead,
