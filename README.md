@@ -200,8 +200,7 @@ PerQytetin/
 | Dokumenti                   | Vendndodhja                                                                                    |
 | --------------------------- | ---------------------------------------------------------------------------------------------- |
 | Modeli konceptual           | `docs/modeli_konceptual/`                                                                      |
-| User stories                | `docs/requirements/`                                                                           |
-| SAD (Software Architecture) | `docs/SAD/`, `docs/sad/`                                                                       |
+| SAD (Software Architecture) | `docs/SAD/`                                                                                    |
 | DDD (Detailed Design)       | `docs/DDD/`                                                                                    |
 | Diagramet                   | `docs/diagrams/`, `docs/diagramet_sekuenciale/`, `docs/lifecycle/`, `docs/struktura_moduleve/` |
 

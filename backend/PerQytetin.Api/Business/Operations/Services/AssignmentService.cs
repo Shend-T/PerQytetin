@@ -69,7 +69,7 @@ public class AssignmentService : IAssignmentService
             DepartmentId = department.Id,
             AssignedToUserId = assignedUser.Id,
             AssignedAt = DateTime.UtcNow,
-            DueAt = request.DueAt,
+            DueAt = ToUtc(request.DueAt),
             IsActive = true,
             Department = department,
             AssignedToUser = assignedUser,
@@ -171,7 +171,12 @@ public class AssignmentService : IAssignmentService
         return AssignmentMappings.ToAssignmentResponse(newAssignment);
     }
 
-    // Helper metod
+    // Helper metodat
+    private static DateTime? ToUtc(DateTime? v) =>
+        v is null ? null
+        : v.Value.Kind == DateTimeKind.Unspecified ? DateTime.SpecifyKind(v.Value, DateTimeKind.Utc)
+        : v.Value.ToUniversalTime();
+
     private async Task<(
         Department Department,
         ApplicationUser AssignedUser

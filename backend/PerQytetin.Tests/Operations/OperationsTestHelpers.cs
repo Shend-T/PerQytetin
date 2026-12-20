@@ -7,6 +7,7 @@ using Microsoft.Extensions.Logging.Abstractions;
 using PerQytetin.Api.Business.Operations;
 using PerQytetin.Api.Business.Operations.Policies;
 using PerQytetin.Api.Business.Operations.Services;
+using PerQytetin.Api.Business.Reporting;
 using PerQytetin.Api.Business.Shared.Events;
 using PerQytetin.Api.Data;
 using PerQytetin.Api.Data.Operations;
@@ -132,7 +133,14 @@ internal sealed class OperationsFixture
 
         var dispatcher = dispatcherFactory?.Invoke(Db) ?? Recorder;
 
-        StatusChanges = new StatusChangeService(Db, new StatusTransitionPolicy(), dispatcher);
+        var reports = new ReportCatalog(Db);
+
+        StatusChanges = new StatusChangeService(
+            Db,
+            new StatusTransitionPolicy(),
+            dispatcher,
+            reports
+        );
 
         var userStore = new UserStore<ApplicationUser, IdentityRole<int>, AppDbContext, int>(Db);
 
@@ -148,15 +156,16 @@ internal sealed class OperationsFixture
             NullLogger<UserManager<ApplicationUser>>.Instance
         );
 
-        Assignments = new AssignmentService(Db, UserManager, StatusChanges);
+        Assignments = new AssignmentService(Db, UserManager, StatusChanges, reports);
 
-        var statusService = new StatusService(Db, StatusChanges);
+        var statusService = new StatusService(Db, StatusChanges, reports);
 
         Facade = new OperationsFacade(
             new DepartmentService(Db),
             Assignments,
             new WorkNoteService(Db),
-            statusService
+            statusService,
+            new QueueService(reports)
         );
     }
 
