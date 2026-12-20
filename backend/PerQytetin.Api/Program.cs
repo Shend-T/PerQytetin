@@ -140,6 +140,7 @@ app.MapGroup("/api/departments").WithTags("Departments").MapDepartmentEndpoints(
 app.MapGroup("/api/assignments").WithTags("Assignments").MapAssignmentEndpoints();
 app.MapGroup("/api/queue").WithTags("Queue").MapQueueEndpoints();
 app.MapGroup("/api/status").WithTags("Status").MapStatusEndpoints();
+app.MapGroup("/api/work-notes").WithTags("WorkNotes").MapWorkNoteEndpoints();
 
 // Abonimet & Agregimi
 app.MapEngagementEndpoints();
